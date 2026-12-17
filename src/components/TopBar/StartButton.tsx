@@ -37,7 +37,7 @@ export function StartButton({ className }: StartButtonProps) {
         whileTap={{ scale: 0.92, y: 0 }}
         transition={BUTTON_SPRING}
         className={cn(
-          "glass-focus-ring group relative flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-[10px]",
+          "glass-focus-ring group relative flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[9px]",
           "text-[var(--glass-text)] transition-colors duration-150",
           "hover:bg-[var(--glass-hover)] active:bg-[var(--glass-active)]",
           className,
@@ -109,7 +109,7 @@ export function StartButton({ className }: StartButtonProps) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -3, scale: 0.97 }}
             transition={{ type: "spring", stiffness: 540, damping: 36, mass: 0.7 }}
-            className="liquid-glass-tooltip pointer-events-none absolute top-[45px] left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-medium tracking-[-0.01em]"
+            className="liquid-glass-tooltip pointer-events-none absolute top-[41px] left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-medium tracking-[-0.01em]"
           >
             Start
           </motion.div>

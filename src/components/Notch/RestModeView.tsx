@@ -13,15 +13,15 @@ export interface RestModeViewProps {
  */
 export function RestModeView({ system }: RestModeViewProps) {
   return (
-    <div className="flex h-full w-full items-center justify-center gap-3 px-4 text-[var(--glass-text)]">
-      <RollingClock className="text-[13px]" />
+    <div className="flex h-full w-full items-center justify-center gap-2.5 px-3.5 text-[var(--glass-text)]">
+      <RollingClock className="text-[12.5px]" />
 
       <span
         aria-hidden="true"
-        className="h-3 w-px rounded-full bg-current opacity-15"
+        className="h-2.5 w-px rounded-full bg-current opacity-15"
       />
 
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2">
         <WifiBarsIcon
           bars={system.wifiBars}
           connected={system.wifiConnected}

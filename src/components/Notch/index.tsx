@@ -25,7 +25,7 @@ export interface NotchProps {
   theme: ThemeState;
   config: AppConfig;
   latestAlert: AgentAlertPayload | null;
-  onCutoutWidthChange: (widthPx: number) => void;
+  onCutoutWidthChange: (widthPx: number, pillWidthPx?: number) => void;
   onExpandedChange: (expanded: boolean, cardHeightPx: number) => void;
   onConfigChange: (next: AppConfig) => void;
 }
@@ -49,7 +49,7 @@ const CONTENT_TRANSITION = {
   ease: [0.22, 1, 0.36, 1] as const,
 };
 
-const COLLAPSED_HEIGHT_PX = 36;
+const COLLAPSED_HEIGHT_PX = 32;
 
 export function Notch({
   system,
@@ -103,13 +103,13 @@ export function Notch({
       onPointerLeave={handlePointerLeave}
       data-notch-mode={mode}
     >
-      {/* Sync & Drop Pill: stays calmly nestled inside the 48px TopBar curved cutout */}
+        {/* Sync & Drop Pill: stays calmly nestled inside the 40px TopBar curved cutout */}
       <motion.div
         layout={false}
         animate={{
           width: pillWidthPx,
           height: COLLAPSED_HEIGHT_PX,
-          borderRadius: 18,
+          borderRadius: 16,
           scale: expanded ? 0.985 : 1,
         }}
         transition={CAPSULE_SPRING}
@@ -195,8 +195,8 @@ export function Notch({
         </AnimatePresence>
       </motion.div>
 
-      {/* Sync & Drop Expanded Floating Card: drops cleanly below the 48px TopBar
-          with an invisible pt-[12px] hover bridge (6px pill bottom + 6px clearance = 54px)
+      {/* Sync & Drop Expanded Floating Card: drops cleanly below the 40px TopBar
+          with an invisible pt-[10px] hover bridge (4px pill bottom + 6px clearance = 46px)
           so TopBar wing app icons are NEVER overlapped and mouse travel stays continuous. */}
       <AnimatePresence>
         {expanded && (
@@ -206,7 +206,7 @@ export function Notch({
             animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: -8, scale: 0.95, filter: "blur(4px)" }}
             transition={DROP_CARD_SPRING}
-            className="pt-[12px] origin-top"
+            className="pt-[10px] origin-top"
             data-notch-expanded-card="true"
           >
             <motion.div
@@ -214,7 +214,7 @@ export function Notch({
               animate={{
                 width: EXPANDED_CARD_WIDTH_PX,
                 height: expandedHeightPx,
-                borderRadius: 26,
+                borderRadius: 24,
               }}
               transition={CAPSULE_SPRING}
               className="liquid-glass-card relative overflow-hidden will-change-transform"

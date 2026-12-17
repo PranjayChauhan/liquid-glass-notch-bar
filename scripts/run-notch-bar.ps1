@@ -31,6 +31,14 @@ $exePath = if (Test-Path $releaseExe) {
     throw "No compiled binary found. Run 'npx tauri build --no-bundle' in $repoRoot first."
 }
 
+# Stop any running instance cleanly so single-instance guard & work-area state reset smoothly.
+$existing = Get-Process -Name "liquid-glass-notch-bar" -ErrorAction SilentlyContinue
+if ($existing) {
+    Write-Host "Stopping existing Liquid Glass Notch Taskbar instance..." -ForegroundColor Yellow
+    $existing | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Milliseconds 350
+}
+
 $argsList = @()
 if ($KeepNativeTaskbar) {
     $env:LIQUID_NOTCH_KEEP_TASKBAR = "1"

@@ -17,14 +17,23 @@ export function PeekMusicView({ media, theme }: PeekMusicViewProps) {
   const accentColor = media.dominantColorHex || theme.accentHex || "#38bdf8";
 
   return (
-    <div className="flex h-full w-full items-center justify-between gap-2.5 px-2.5 text-[var(--glass-text)]">
+    <div className="relative flex h-full w-full items-center justify-between gap-2 px-2 text-[var(--glass-text)]">
+      {/* Subtle inner dominant-color ambient edge wash inside the glass capsule */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-24 opacity-25 blur-md"
+        style={{
+          background: `radial-gradient(circle at 16% 50%, ${accentColor}, transparent 72%)`,
+        }}
+      />
+
       {/* Compact album artwork with breathing aura */}
       <div className="relative flex h-[22px] w-[22px] shrink-0 items-center justify-center">
         <motion.span
           aria-hidden="true"
           className="pointer-events-none absolute -inset-1 rounded-lg blur-[6px]"
           style={{ backgroundColor: accentColor }}
-          animate={{ opacity: [0.22, 0.48, 0.22], scale: [0.92, 1.08, 0.92] }}
+          animate={{ opacity: [0.24, 0.5, 0.24], scale: [0.92, 1.08, 0.92] }}
           transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
         />
 
@@ -47,9 +56,15 @@ export function PeekMusicView({ media, theme }: PeekMusicViewProps) {
         )}
       </div>
 
-      {/* Ultra-clean truncated track title */}
-      <div className="min-w-0 flex-1 text-left">
-        <p className="truncate text-[12px] font-medium leading-snug tracking-[-0.01em]">
+      {/* Ultra-clean track title with gentle edge fade mask */}
+      <div
+        className="relative min-w-0 flex-1 overflow-hidden text-left"
+        style={{
+          maskImage: "linear-gradient(to right, black 82%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to right, black 82%, transparent 100%)",
+        }}
+      >
+        <p className="truncate text-[11.5px] font-medium leading-snug tracking-[-0.01em]">
           {media.title || "Now Playing"}
         </p>
       </div>
@@ -59,7 +74,7 @@ export function PeekMusicView({ media, theme }: PeekMusicViewProps) {
         playing={media.playing}
         accentHex={accentColor}
         size="sm"
-        className="mr-0.5"
+        className="relative mr-0.5"
       />
     </div>
   );

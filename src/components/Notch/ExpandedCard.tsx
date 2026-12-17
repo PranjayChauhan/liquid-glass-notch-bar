@@ -4,8 +4,13 @@ import { EmojiPicker } from "frimousse";
 import {
   Check,
   ExternalLink,
+  Moon,
+  Music2,
+  RefreshCw,
   Search,
+  SlidersHorizontal,
   Sparkles,
+  Sun,
   SunMoon,
   X,
 } from "lucide-react";
@@ -44,6 +49,12 @@ const PAGE_TABS: Array<{ id: NotchPage; label: string }> = [
   { id: 1, label: "Vibe Coding" },
   { id: 2, label: "Quick Tools" },
 ];
+
+function TabIcon({ id }: { id: NotchPage }) {
+  if (id === 0) return <Music2 className="h-2.5 w-2.5" />;
+  if (id === 1) return <Sparkles className="h-2.5 w-2.5" />;
+  return <SlidersHorizontal className="h-2.5 w-2.5" />;
+}
 
 const WHEEL_COOLDOWN_MS = 280;
 
@@ -134,6 +145,7 @@ export function ExpandedCard({
 
   const lastWheelNavRef = useRef<number>(0);
   const [copiedEmoji, setCopiedEmoji] = useState<string | null>(null);
+  const [syncingPins, setSyncingPins] = useState(false);
   const copiedTimerRef = useRef<number | null>(null);
 
   // Keep Embla synced when activePage changes programmatically (Smart Context First or Tab click)
@@ -288,43 +300,78 @@ export function ExpandedCard({
                     )}
                   />
                 )}
-                <span className="relative z-10">{tab.label}</span>
+                <span className="relative z-10 inline-flex items-center gap-1">
+                  <TabIcon id={tab.id} />
+                  {tab.label}
+                </span>
               </button>
             );
           })}
         </div>
 
-        {/* Subtle clickable page indicator dots */}
+        {/* Subtle clickable page indicator dots + 1-click Light/Dark Glass switch */}
         <div
-          className="flex items-center gap-1.5 pr-0.5"
+          className="flex items-center gap-2 pr-0.5"
           aria-label="Page indicators"
         >
-          {PAGE_TABS.map((tab) => {
-            const isActive = activePage === tab.id;
-            return (
-              <button
-                key={`dot-${tab.id}`}
-                type="button"
-                onClick={() => handleSelectTab(tab.id)}
-                aria-label={`Go to ${tab.label}`}
-                className="p-0.5 cursor-pointer"
-              >
-                <motion.span
-                  animate={{
-                    width: isActive ? 14 : 5,
-                    opacity: isActive ? 0.92 : 0.3,
-                  }}
-                  transition={{ type: "spring", stiffness: 500, damping: 34 }}
-                  className="block h-[5px] rounded-full"
-                  style={{
-                    backgroundColor: isActive
-                      ? accentHex
-                      : "var(--glass-text)",
-                  }}
-                />
-              </button>
-            );
-          })}
+          <div className="flex items-center gap-1">
+            {PAGE_TABS.map((tab) => {
+              const isActive = activePage === tab.id;
+              return (
+                <button
+                  key={`dot-${tab.id}`}
+                  type="button"
+                  onClick={() => handleSelectTab(tab.id)}
+                  aria-label={`Go to ${tab.label}`}
+                  className="p-0.5 cursor-pointer"
+                >
+                  <motion.span
+                    animate={{
+                      width: isActive ? 14 : 5,
+                      opacity: isActive ? 0.92 : 0.3,
+                    }}
+                    transition={{ type: "spring", stiffness: 500, damping: 34 }}
+                    className="block h-[5px] rounded-full"
+                    style={{
+                      backgroundColor: isActive
+                        ? accentHex
+                        : "var(--glass-text)",
+                    }}
+                  />
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() =>
+              void applyConfigPatch({
+                glassMode:
+                  config.glassMode === "light-locked"
+                    ? "auto-windows"
+                    : "light-locked",
+              })
+            }
+            aria-label={
+              isDarkGlass ? "Switch to Light Frosted Glass" : "Match Windows Dark Glass"
+            }
+            title={
+              isDarkGlass ? "Switch to Light Frosted Glass" : "Match Windows Theme"
+            }
+            className={cn(
+              "flex h-6 w-6 items-center justify-center rounded-full border transition-colors cursor-pointer",
+              isDarkGlass
+                ? "border-white/12 bg-white/[0.08] text-amber-300 hover:bg-white/[0.15]"
+                : "border-white/85 bg-white/75 text-slate-600 hover:bg-white shadow-2xs",
+            )}
+          >
+            {isDarkGlass ? (
+              <Sun className="h-3 w-3" />
+            ) : (
+              <Moon className="h-3 w-3" />
+            )}
+          </button>
         </div>
       </div>
 
@@ -505,19 +552,40 @@ export function ExpandedCard({
                   Tray &amp; Glass Settings
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => void ipc.openSystemTray()}
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors cursor-pointer",
-                  isDarkGlass
-                    ? "border-white/12 bg-white/10 text-white/90 hover:bg-white/18"
-                    : "border-white/90 bg-white/85 text-slate-700 hover:bg-white shadow-2xs",
-                )}
-              >
-                <span>Background Tray</span>
-                <ExternalLink className="h-2.5 w-2.5" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSyncingPins(true);
+                    void ipc.syncWindowsTaskbarPins().finally(() => {
+                      window.setTimeout(() => setSyncingPins(false), 500);
+                    });
+                  }}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors cursor-pointer",
+                    isDarkGlass
+                      ? "border-white/12 bg-white/10 text-white/90 hover:bg-white/18"
+                      : "border-white/90 bg-white/85 text-slate-700 hover:bg-white shadow-2xs",
+                  )}
+                  title="Re-import pinned apps from Windows 11 taskbar"
+                >
+                  <RefreshCw className={cn("h-2.5 w-2.5", syncingPins && "animate-spin")} />
+                  <span>Sync Pins</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void ipc.openSystemTray()}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors cursor-pointer",
+                    isDarkGlass
+                      ? "border-white/12 bg-white/10 text-white/90 hover:bg-white/18"
+                      : "border-white/90 bg-white/85 text-slate-700 hover:bg-white shadow-2xs",
+                  )}
+                >
+                  <span>Tray</span>
+                  <ExternalLink className="h-2.5 w-2.5" />
+                </button>
+              </div>
             </div>
 
             {/* 2x2 Compact Toggles Grid */}

@@ -1,11 +1,5 @@
-//! Windows 11 DWM glass composition and frameless overlay styling.
-//!
-//! Configures the Tauri WebView2 overlay for razor-sharp per-pixel alpha transparency:
-//! - Adds `WS_EX_TOOLWINDOW` so the top bar never clutters Alt+Tab / Win+Tab.
-//! - Removes Windows 11 default system window border and corner rounding (`DWMWA_BORDER_COLOR = NONE`,
-//!   `DWMWA_WINDOW_CORNER_PREFERENCE = DWMWCP_DONOTROUND`) so no ghost frame appears around the bar.
-//! - Extends DWM transparent frame (`DwmExtendFrameIntoClientArea(-1)`) without painting a rectangular
-//!   full-window acrylic box across the curved cutout gap or expanded transparent backdrop.
+//! Windows 11 DWM glass composition, behind-window Acrylic blur (`SetWindowCompositionAttribute`),
+//! and frameless overlay styling.
 
 #[cfg(windows)]
 pub fn configure_top_bar_window(hwnd_raw: isize) -> Result<(), String> {
@@ -69,7 +63,7 @@ pub fn configure_top_bar_window(hwnd_raw: isize) -> Result<(), String> {
             std::mem::size_of_val(&border_none) as u32,
         );
 
-        // Enable clean per-pixel alpha glass compositing without a rectangular gray blur box.
+        // Enable clean per-pixel alpha glass compositing.
         let margins = DwmMargins {
             cx_left_width: -1,
             cx_right_width: -1,
@@ -82,7 +76,71 @@ pub fn configure_top_bar_window(hwnd_raw: isize) -> Result<(), String> {
     Ok(())
 }
 
+/// Apply real behind-window DWM Acrylic blur (`ACCENT_ENABLE_ACRYLICBLURBEHIND`) via
+/// `SetWindowCompositionAttribute`. Combined with `SetWindowRgn` in `appbar.rs`, Windows blurs
+/// desktop wallpaper and windows *only* inside the sculpted top bar, floating pill, and expanded card.
+#[cfg(windows)]
+pub fn apply_window_acrylic_tint(hwnd_raw: isize, is_dark: bool) -> Result<(), String> {
+    use std::ffi::c_void;
+    use windows::core::{PCSTR, PCWSTR};
+    use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
+
+    #[repr(C)]
+    struct AccentPolicy {
+        accent_state: u32,
+        accent_flags: u32,
+        gradient_color: u32, // 0xAABBGGRR
+        animation_id: u32,
+    }
+
+    #[repr(C)]
+    struct WindowCompositionAttribData {
+        attrib: u32, // WCA_ACCENT_POLICY = 19
+        pv_data: *mut c_void,
+        cb_data: u32,
+    }
+
+    type SetWindowCompositionAttributeFn =
+        unsafe extern "system" fn(*mut c_void, *mut WindowCompositionAttribData) -> i32;
+
+    if hwnd_raw == 0 {
+        return Ok(());
+    }
+
+    // 0xAABBGGRR: Smoked dark crystal vs bright crystal frost behind-window Acrylic tint
+    let gradient_color: u32 = if is_dark { 0x6616_100E } else { 0x44FF_F9F5 };
+    let mut policy = AccentPolicy {
+        accent_state: 4, // ACCENT_ENABLE_ACRYLICBLURBEHIND
+        accent_flags: 2, // Use custom gradient color
+        gradient_color,
+        animation_id: 0,
+    };
+
+    let mut data = WindowCompositionAttribData {
+        attrib: 19,
+        pv_data: &mut policy as *mut _ as *mut c_void,
+        cb_data: std::mem::size_of::<AccentPolicy>() as u32,
+    };
+
+    let user32_w = crate::win32::to_wide("user32.dll");
+    unsafe {
+        if let Ok(hmod) = GetModuleHandleW(PCWSTR(user32_w.as_ptr())) {
+            if let Some(proc) = GetProcAddress(hmod, PCSTR(c"SetWindowCompositionAttribute".as_ptr() as *const u8)) {
+                let func: SetWindowCompositionAttributeFn = std::mem::transmute(proc);
+                let _ = func(hwnd_raw as *mut c_void, &mut data);
+            }
+        }
+    }
+
+    Ok(())
+}
+
 #[cfg(not(windows))]
 pub fn configure_top_bar_window(_hwnd_raw: isize) -> Result<(), String> {
+    Ok(())
+}
+
+#[cfg(not(windows))]
+pub fn apply_window_acrylic_tint(_hwnd_raw: isize, _is_dark: bool) -> Result<(), String> {
     Ok(())
 }

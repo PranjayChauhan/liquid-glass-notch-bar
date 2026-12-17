@@ -169,6 +169,8 @@ pub struct PinnedAppConfig {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct AppConfig {
+    #[serde(default)]
+    pub config_version: u32,
     pub glass_mode: GlassMode,
     pub hide_native_taskbar: bool,
     pub show_start_button: bool,
@@ -180,7 +182,8 @@ pub struct AppConfig {
 impl Default for AppConfig {
     fn default() -> Self {
         Self {
-            glass_mode: GlassMode::LightLocked,
+            config_version: 2,
+            glass_mode: GlassMode::AutoWindows,
             hide_native_taskbar: true,
             show_start_button: true,
             finish_glow_enabled: true,
@@ -228,6 +231,10 @@ pub struct HitRect {
 pub struct NotchBoundsPayload {
     pub expanded: bool,
     pub window_height: f64,
+    #[serde(default)]
+    pub cutout_width: Option<f64>,
+    #[serde(default)]
+    pub pill_width: Option<f64>,
     pub hit_rects: Vec<HitRect>,
 }
 

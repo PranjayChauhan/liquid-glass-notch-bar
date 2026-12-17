@@ -21,14 +21,14 @@ export const ALERT_GLOW_DURATION_MS = 2000;
 export const CUTOUT_BREATHING_MARGIN_PX = 24;
 
 export const PILL_WIDTHS: Record<NotchBaseMode, number> = {
-  rest: 200,
-  "peek-music": 268,
-  "peek-coding": 264,
+  rest: 176,
+  "peek-music": 254,
+  "peek-coding": 244,
 };
 
-export const EXPANDED_CARD_WIDTH_PX = 416;
+export const EXPANDED_CARD_WIDTH_PX = 408;
 export const EXPANDED_CARD_BASE_HEIGHT_PX = 228;
-export const EXPANDED_CARD_REPORTED_HEIGHT_PX = 260;
+export const EXPANDED_CARD_REPORTED_HEIGHT_PX = 256;
 export const EXPANDED_CARD_SUBPANEL_HEIGHT_PX = 368;
 export const EXPANDED_CARD_SUBPANEL_REPORTED_HEIGHT_PX = 396;
 
@@ -141,7 +141,7 @@ export interface UseNotchStateOptions {
   agents: CodingAgent[];
   config: AppConfig;
   latestAlert: AgentAlertPayload | null;
-  onCutoutWidthChange: (widthPx: number) => void;
+  onCutoutWidthChange: (widthPx: number, pillWidthPx?: number) => void;
   onExpandedChange: (expanded: boolean, cardHeightPx: number) => void;
 }
 
@@ -360,14 +360,15 @@ export function useNotchState({
       ? EXPANDED_CARD_SUBPANEL_REPORTED_HEIGHT_PX
       : EXPANDED_CARD_REPORTED_HEIGHT_PX;
 
-  // Report cutout width changes to TopBar
-  const lastReportedCutoutRef = useRef<number | null>(null);
+  // Report cutout & pill width changes to TopBar and Win32 GDI region clipper
+  const lastReportedCutoutRef = useRef<{ cutout: number; pill: number } | null>(null);
   useEffect(() => {
-    if (lastReportedCutoutRef.current !== cutoutWidthPx) {
-      lastReportedCutoutRef.current = cutoutWidthPx;
-      onCutoutWidthChange(cutoutWidthPx);
+    const prev = lastReportedCutoutRef.current;
+    if (!prev || prev.cutout !== cutoutWidthPx || prev.pill !== pillWidthPx) {
+      lastReportedCutoutRef.current = { cutout: cutoutWidthPx, pill: pillWidthPx };
+      onCutoutWidthChange(cutoutWidthPx, pillWidthPx);
     }
-  }, [cutoutWidthPx, onCutoutWidthChange]);
+  }, [cutoutWidthPx, pillWidthPx, onCutoutWidthChange]);
 
   // Report expanded state & height changes to App / Tauri window bounds
   const lastExpandedReportRef = useRef<{ expanded: boolean; height: number } | null>(

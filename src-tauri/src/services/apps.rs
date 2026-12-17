@@ -1,12 +1,69 @@
 //! Windows top-level application window enumeration, pinned/unpinned reconciliation,
 //! icon enrichment, and launch-or-focus execution.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 use std::process::Command;
+use std::sync::Mutex;
+
+use once_cell::sync::Lazy;
 
 use crate::models::{AppConfig, AppItem, AppsState, PinnedAppConfig, Wing};
 use crate::win32::icons::extract_icon_data_url;
+
+static LNK_EXE_CACHE: Lazy<Mutex<HashMap<String, Option<String>>>> =
+    Lazy::new(|| Mutex::new(HashMap::new()));
+
+/// Extract and cache the target `.exe` filename from a Windows `.lnk` file's raw bytes.
+fn extract_lnk_target_exe_key(lnk_path: &str) -> Option<String> {
+    let cache_key = lnk_path.to_ascii_lowercase();
+    if let Ok(c) = LNK_EXE_CACHE.lock() {
+        if let Some(found) = c.get(&cache_key) {
+            return found.clone();
+        }
+    }
+
+    let resolved = std::fs::read(lnk_path).ok().and_then(|bytes| {
+        // Scan ASCII and UTF-16LE slices for `<name>.exe`
+        let mut exes: Vec<String> = Vec::new();
+        let ascii: String = bytes
+            .iter()
+            .map(|&b| if (0x20..=0x7E).contains(&b) { b as char } else { '\n' })
+            .collect();
+        let mut u16s = Vec::with_capacity(bytes.len() / 2);
+        for p in bytes.chunks_exact(2) {
+            u16s.push(u16::from_le_bytes([p[0], p[1]]));
+        }
+        let utf16 = String::from_utf16_lossy(&u16s);
+
+        for text in [&ascii, &utf16] {
+            for line in text.split(['\n', '\r', '\0']) {
+                let lower = line.to_ascii_lowercase();
+                if let Some(pos) = lower.find(".exe") {
+                    let prefix = &line[..pos + 4];
+                    let base = prefix
+                        .rsplit(['\\', '/', ' ', '"'])
+                        .next()
+                        .unwrap_or("")
+                        .trim();
+                    if base.len() > 4 {
+                        exes.push(normalized_exe_key(base));
+                    }
+                }
+            }
+        }
+        // Prefer real app exe over Squirrel `update.exe` (e.g. Discord.exe)
+        exes.iter()
+            .find(|e| e.as_str() != "update.exe")
+            .cloned()
+            .or_else(|| exes.into_iter().next())
+    });
+
+    if let Ok(mut c) = LNK_EXE_CACHE.lock() {
+        c.insert(cache_key, resolved.clone());
+    }
+    resolved
+}
 
 /// Snapshot of a visible top-level desktop window that belongs on the taskbar.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -76,8 +133,62 @@ pub fn friendly_app_name(exe_path: &str, window_title: &str) -> String {
 
 /// Check if a pinned configuration matches a live running window.
 fn pinned_matches_window(pin: &PinnedAppConfig, win: &RunningWindow) -> bool {
-    let pin_key = normalized_exe_key(&pin.exe_path);
     let win_key = normalized_exe_key(&win.exe_path);
+
+    if pin.exe_path.to_ascii_lowercase().ends_with(".lnk") {
+        if let Some(target_key) = extract_lnk_target_exe_key(&pin.exe_path) {
+            if target_key == win_key {
+                return true;
+            }
+        }
+        if pin.id == "explorer" && (win.class_name == "CabinetWClass" || win_key == "explorer.exe") {
+            return true;
+        }
+        // Fallback name match (e.g., Discord -> Discord.exe, Antigravity -> Antigravity.exe)
+        let pin_stem = pin.name.to_ascii_lowercase().replace(' ', "");
+        let win_stem = win_key.trim_end_matches(".exe").replace(' ', "");
+        if !pin_stem.is_empty() && pin_stem == win_stem {
+            return true;
+        }
+        return false;
+    }
+
+    if pin.exe_path.to_ascii_lowercase().starts_with("shell:appsfolder\\") {
+        let aumid = pin.exe_path[17..].to_ascii_lowercase();
+        let mapped_exe = if aumid.contains("windowsterminal") {
+            Some("windowsterminal.exe")
+        } else if aumid.contains("whatsapp") {
+            Some("whatsapp.exe")
+        } else if aumid.contains("windowsstore") {
+            Some("winstore.app.exe")
+        } else if aumid.contains("immersivecontrolpanel") {
+            Some("systemsettings.exe")
+        } else if aumid.contains("windowsalarms") {
+            Some("time.exe")
+        } else if aumid.contains("livelywallpaper") {
+            Some("lively.exe")
+        } else if aumid.contains("samsungnotes") {
+            Some("samsungnotes.exe")
+        } else if aumid.contains("yourphone") {
+            Some("phoneexperiencehost.exe")
+        } else if aumid.contains("windowsnotepad") {
+            Some("notepad.exe")
+        } else if aumid.starts_with("claude_") {
+            Some("claude.exe")
+        } else {
+            None
+        };
+        if let Some(expected) = mapped_exe {
+            if win_key == expected {
+                return true;
+            }
+        }
+        let pin_stem = pin.name.to_ascii_lowercase().replace(' ', "");
+        let win_stem = win_key.trim_end_matches(".exe").replace(' ', "");
+        return !pin_stem.is_empty() && (win_stem == pin_stem || win.title.to_ascii_lowercase().contains(&pin.name.to_ascii_lowercase()));
+    }
+
+    let pin_key = normalized_exe_key(&pin.exe_path);
     if !pin_key.is_empty() && pin_key == win_key {
         return true;
     }
@@ -237,6 +348,10 @@ pub fn launch_or_focus(
     }
 
     let joined_args = args.map(|list| list.join(" "));
+
+    if resolved_path.to_ascii_lowercase().starts_with("shell:") {
+        return crate::win32::shell_execute_open("explorer.exe", Some(&resolved_path));
+    }
 
     if resolved_path.contains("://")
         || resolved_path.starts_with("ms-")

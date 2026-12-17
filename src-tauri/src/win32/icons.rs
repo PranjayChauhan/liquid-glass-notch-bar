@@ -147,8 +147,22 @@ fn extract_icon_uncached(exe_path: &str, hwnd: Option<u64>) -> Option<String> {
         ICON_SMALL2, SMTO_ABORTIFHUNG, WM_GETICON,
     };
 
-    // 1. Try file-based extraction via SHGetFileInfoW first (highest quality for pinned & running EXEs).
+    // 0. Prefer high-DPI 48x48 Shell item icon factory (handles .lnk, shell:AppsFolder\..., and .exe).
     if !exe_path.is_empty() && !exe_path.contains("://") && !exe_path.starts_with("ms-") {
+        let resolved_shell = if exe_path.to_ascii_lowercase().starts_with("shell:")
+            || exe_path.to_ascii_lowercase().ends_with(".lnk")
+        {
+            exe_path.to_string()
+        } else {
+            resolve_exe_for_icon(exe_path)
+        };
+        if let (Some(url), _) = extract_shell_item_icon_and_name(&resolved_shell) {
+            return Some(url);
+        }
+    }
+
+    // 1. Try file-based extraction via SHGetFileInfoW first (highest quality for pinned & running EXEs).
+    if !exe_path.is_empty() && !exe_path.contains("://") && !exe_path.starts_with("ms-") && !exe_path.to_ascii_lowercase().starts_with("shell:") {
         let resolved = resolve_exe_for_icon(exe_path);
         let wide = crate::win32::to_wide(&resolved);
         let mut shfi = SHFILEINFOW::default();
@@ -224,6 +238,146 @@ fn extract_icon_uncached(exe_path: &str, hwnd: Option<u64>) -> Option<String> {
 #[cfg(not(windows))]
 fn extract_icon_uncached(_exe_path: &str, _hwnd: Option<u64>) -> Option<String> {
     None
+}
+
+/// Extract a crisp 48x48 PNG data URL icon and localized display name from any Windows Shell
+/// parsing path (`shell:AppsFolder\<AUMID>`, `.lnk` shortcut, or `.exe`) via `IShellItemImageFactory`.
+#[cfg(windows)]
+pub fn extract_shell_item_icon_and_name(parsing_name: &str) -> (Option<String>, Option<String>) {
+    use std::ffi::c_void;
+    use windows::core::{Interface, PCWSTR};
+    use windows::Win32::Foundation::{HWND, SIZE};
+    use windows::Win32::Graphics::Gdi::{
+        DeleteObject, GetDC, GetDIBits, GetObjectW, ReleaseDC, BITMAP, BITMAPINFO,
+        BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS, HBITMAP,
+    };
+    use windows::Win32::System::Com::{
+        CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_APARTMENTTHREADED,
+    };
+    use windows::Win32::UI::Shell::{
+        IShellItem, IShellItemImageFactory, SHCreateItemFromParsingName, SIGDN_NORMALDISPLAY,
+        SIIGBF_BIGGERSIZEOK,
+    };
+
+    if parsing_name.trim().is_empty() {
+        return (None, None);
+    }
+
+    let wide = crate::win32::to_wide(parsing_name);
+    unsafe {
+        let com_hr = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let did_init = com_hr.is_ok();
+
+        let (icon_url, display_name) = (|| {
+            let item: IShellItem =
+                match SHCreateItemFromParsingName(PCWSTR(wide.as_ptr()), None) {
+                    Ok(it) => it,
+                    Err(_) => return (None, None),
+                };
+
+            let name = item.GetDisplayName(SIGDN_NORMALDISPLAY).ok().and_then(|pw| {
+                let slice_ptr = pw.0;
+                if slice_ptr.is_null() {
+                    return None;
+                }
+                let mut len = 0usize;
+                while *slice_ptr.add(len) != 0 {
+                    len += 1;
+                }
+                let text = String::from_utf16_lossy(std::slice::from_raw_parts(slice_ptr, len));
+                CoTaskMemFree(Some(slice_ptr as *const c_void));
+                let trimmed = text.trim().to_string();
+                if trimmed.is_empty() {
+                    None
+                } else {
+                    Some(trimmed)
+                }
+            });
+
+            let factory: IShellItemImageFactory = match item.cast() {
+                Ok(f) => f,
+                Err(_) => return (None, name),
+            };
+
+            let hbmp: HBITMAP = match factory.GetImage(SIZE { cx: 48, cy: 48 }, SIIGBF_BIGGERSIZEOK)
+            {
+                Ok(b) if !b.is_invalid() => b,
+                _ => return (None, name),
+            };
+
+            let mut bm = BITMAP::default();
+            let got = GetObjectW(
+                hbmp,
+                std::mem::size_of::<BITMAP>() as i32,
+                Some(&mut bm as *mut _ as *mut c_void),
+            );
+            if got == 0 || bm.bmWidth <= 0 || bm.bmHeight <= 0 {
+                let _ = DeleteObject(hbmp);
+                return (None, name);
+            }
+
+            let width = bm.bmWidth as u32;
+            let height = bm.bmHeight.unsigned_abs();
+            let hdc = GetDC(HWND::default());
+            if hdc.is_invalid() {
+                let _ = DeleteObject(hbmp);
+                return (None, name);
+            }
+
+            let mut bmi = BITMAPINFO {
+                bmiHeader: BITMAPINFOHEADER {
+                    biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                    biWidth: width as i32,
+                    biHeight: -(height as i32),
+                    biPlanes: 1,
+                    biBitCount: 32,
+                    biCompression: BI_RGB.0,
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+
+            let pixel_count = (width as usize) * (height as usize);
+            let mut bgra = vec![0u8; pixel_count * 4];
+            let lines = GetDIBits(
+                hdc,
+                hbmp,
+                0,
+                height,
+                Some(bgra.as_mut_ptr() as *mut c_void),
+                &mut bmi,
+                DIB_RGB_COLORS,
+            );
+            ReleaseDC(HWND::default(), hdc);
+            let _ = DeleteObject(hbmp);
+
+            if lines == 0 {
+                return (None, name);
+            }
+
+            let any_alpha = bgra.chunks_exact(4).any(|px| px[3] != 0);
+            let mut rgba = vec![0u8; pixel_count * 4];
+            for i in 0..pixel_count {
+                rgba[i * 4] = bgra[i * 4 + 2];
+                rgba[i * 4 + 1] = bgra[i * 4 + 1];
+                rgba[i * 4 + 2] = bgra[i * 4];
+                rgba[i * 4 + 3] = if any_alpha { bgra[i * 4 + 3] } else { 255 };
+            }
+
+            (rgba_to_data_url(width, height, &rgba), name)
+        })();
+
+        if did_init {
+            CoUninitialize();
+        }
+
+        (icon_url, display_name)
+    }
+}
+
+#[cfg(not(windows))]
+pub fn extract_shell_item_icon_and_name(_parsing_name: &str) -> (Option<String>, Option<String>) {
+    (None, None)
 }
 
 #[cfg(windows)]

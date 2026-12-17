@@ -36,6 +36,26 @@ public static class LiquidNotchTaskbarRestore {
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool UpdateWindow(IntPtr hWnd);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct RECT {
+        public int Left;
+        public int Top;
+        public int Right;
+        public int Bottom;
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SystemParametersInfoW(uint uiAction, uint uiParam, ref RECT pvParam, uint fWinIni);
+
+    public const uint SPI_SETWORKAREA = 0x002F;
+    public const uint SPI_GETWORKAREA = 0x0030;
+    public const uint SPIF_SENDCHANGE = 0x0002;
 }
 "@
 
@@ -64,4 +84,51 @@ while ($true) {
     $prev = $secondary
 }
 
-Write-Host "Restored $restoredCount native Windows taskbar window(s)." -ForegroundColor Green
+# Restore original primary monitor work area from backup or Shell_TrayWnd geometry
+$backupPath = Join-Path $env:APPDATA "LiquidGlassNotchBar\workarea_backup.json"
+$waRect = New-Object LiquidNotchTaskbarRestore+RECT
+$restoredWorkArea = $false
+
+if (Test-Path $backupPath) {
+    try {
+        $json = Get-Content $backupPath -Raw | ConvertFrom-Json
+        $waRect.Left = [int]$json.left
+        $waRect.Top = [int]$json.top
+        $waRect.Right = [int]$json.right
+        $waRect.Bottom = [int]$json.bottom
+        if ($waRect.Right -gt $waRect.Left -and $waRect.Bottom -gt $waRect.Top) {
+            [void][LiquidNotchTaskbarRestore]::SystemParametersInfoW(
+                [LiquidNotchTaskbarRestore]::SPI_SETWORKAREA,
+                0,
+                [ref]$waRect,
+                [LiquidNotchTaskbarRestore]::SPIF_SENDCHANGE
+            )
+            $restoredWorkArea = $true
+        }
+        Remove-Item $backupPath -Force -ErrorAction SilentlyContinue
+    } catch {
+        Remove-Item $backupPath -Force -ErrorAction SilentlyContinue
+    }
+}
+
+if (-not $restoredWorkArea -and $primary -ne [IntPtr]::Zero) {
+    $curWa = New-Object LiquidNotchTaskbarRestore+RECT
+    $trayRc = New-Object LiquidNotchTaskbarRestore+RECT
+    if ([LiquidNotchTaskbarRestore]::SystemParametersInfoW([LiquidNotchTaskbarRestore]::SPI_GETWORKAREA, 0, [ref]$curWa, 0) -and
+        [LiquidNotchTaskbarRestore]::GetWindowRect($primary, [ref]$trayRc)) {
+        if ($trayRc.Top -le 4) {
+            $curWa.Top = $trayRc.Bottom
+        } elseif ($trayRc.Bottom -gt $curWa.Bottom) {
+            $curWa.Top = 0
+            $curWa.Bottom = $trayRc.Top
+        }
+        [void][LiquidNotchTaskbarRestore]::SystemParametersInfoW(
+            [LiquidNotchTaskbarRestore]::SPI_SETWORKAREA,
+            0,
+            [ref]$curWa,
+            [LiquidNotchTaskbarRestore]::SPIF_SENDCHANGE
+        )
+    }
+}
+
+Write-Host "Restored $restoredCount native Windows taskbar window(s) and desktop work area." -ForegroundColor Green

@@ -9,6 +9,43 @@ pub mod vibrancy;
 use std::ffi::OsStr;
 #[cfg(windows)]
 use std::os::windows::ffi::OsStrExt;
+#[cfg(windows)]
+use std::sync::Mutex;
+
+#[cfg(windows)]
+static INSTANCE_MUTEX_HANDLE: once_cell::sync::Lazy<Mutex<Option<isize>>> =
+    once_cell::sync::Lazy::new(|| Mutex::new(None));
+
+/// Acquire a process-wide named mutex so duplicate launches exit cleanly without stacking
+/// desktop work-area reservations or fighting over the native Windows taskbar.
+#[cfg(windows)]
+pub fn acquire_single_instance_mutex() -> bool {
+    use windows::core::PCWSTR;
+    use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS};
+    use windows::Win32::System::Threading::CreateMutexW;
+
+    let name_w = to_wide("Local\\LiquidGlassNotchBar_SingleInstance_v1");
+    unsafe {
+        match CreateMutexW(None, true, PCWSTR(name_w.as_ptr())) {
+            Ok(handle) => {
+                if GetLastError() == ERROR_ALREADY_EXISTS {
+                    let _ = CloseHandle(handle);
+                    return false;
+                }
+                if let Ok(mut guard) = INSTANCE_MUTEX_HANDLE.lock() {
+                    *guard = Some(handle.0 as isize);
+                }
+                true
+            }
+            Err(_) => true,
+        }
+    }
+}
+
+#[cfg(not(windows))]
+pub fn acquire_single_instance_mutex() -> bool {
+    true
+}
 
 /// Convert a Rust `&str` into a null-terminated UTF-16 wide string for Win32 APIs.
 #[cfg(windows)]
@@ -81,19 +118,35 @@ pub fn get_primary_monitor_metrics(hwnd: Option<isize>) -> MonitorMetrics {
         };
 
         let mut dpi: u32 = 96;
-        if let Some(raw) = hwnd {
-            if raw != 0 {
-                // Dynamically query GetDpiForWindow if available via user32, or fall back to DC DPI.
-                let dc = GetDC(HWND(raw as *mut _));
-                if !dc.is_invalid() {
-                    let px = GetDeviceCaps(dc, LOGPIXELSX);
-                    if px > 0 {
-                        dpi = px as u32;
+        {
+            use windows::core::{PCSTR, PCWSTR};
+            use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
+
+            let user32_w = to_wide("user32.dll");
+            if let Ok(hmod) = GetModuleHandleW(PCWSTR(user32_w.as_ptr())) {
+                if let Some(raw) = hwnd.filter(|&h| h != 0) {
+                    if let Some(proc) = GetProcAddress(hmod, PCSTR(c"GetDpiForWindow".as_ptr() as *const u8)) {
+                        type GetDpiForWindowFn = unsafe extern "system" fn(*mut std::ffi::c_void) -> u32;
+                        let f: GetDpiForWindowFn = std::mem::transmute(proc);
+                        let win_dpi = f(raw as *mut std::ffi::c_void);
+                        if win_dpi >= 96 {
+                            dpi = win_dpi;
+                        }
                     }
-                    ReleaseDC(HWND(raw as *mut _), dc);
+                }
+                if dpi == 96 {
+                    if let Some(proc) = GetProcAddress(hmod, PCSTR(c"GetDpiForSystem".as_ptr() as *const u8)) {
+                        type GetDpiForSystemFn = unsafe extern "system" fn() -> u32;
+                        let f: GetDpiForSystemFn = std::mem::transmute(proc);
+                        let sys_dpi = f();
+                        if sys_dpi >= 96 {
+                            dpi = sys_dpi;
+                        }
+                    }
                 }
             }
-        } else {
+        }
+        if dpi == 96 {
             let dc = GetDC(HWND::default());
             if !dc.is_invalid() {
                 let px = GetDeviceCaps(dc, LOGPIXELSX);

@@ -82,6 +82,7 @@ export interface PinnedAppConfig {
 }
 
 export interface AppConfig {
+  configVersion?: number;
   glassMode: GlassMode;
   hideNativeTaskbar: boolean;
   showStartButton: boolean;
@@ -100,6 +101,8 @@ export interface HitRect {
 export interface NotchBoundsPayload {
   expanded: boolean;
   windowHeight: number;
+  cutoutWidth?: number;
+  pillWidth?: number;
   hitRects: HitRect[];
 }
 
@@ -644,6 +647,11 @@ export const ipc = {
   async unpinApp(appId: string): Promise<AppsState> {
     if (!isTauriRuntime()) return mockStore.unpinApp(appId);
     return invoke<AppsState>("unpin_app", { appId });
+  },
+
+  async syncWindowsTaskbarPins(): Promise<AppsState> {
+    if (!isTauriRuntime()) return mockStore.getAppsState();
+    return invoke<AppsState>("sync_windows_taskbar_pins");
   },
 
   async closeAppWindow(hwnd: number): Promise<void> {

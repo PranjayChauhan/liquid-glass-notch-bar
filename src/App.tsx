@@ -34,8 +34,9 @@ import {
   type ThemeState,
 } from "./types/ipc";
 
-const DEFAULT_CUTOUT_WIDTH = 224;
-const EXPANDED_CARD_HIT_WIDTH = 448;
+const DEFAULT_CUTOUT_WIDTH = 200;
+const DEFAULT_PILL_WIDTH = 176;
+const EXPANDED_CARD_HIT_WIDTH = 428;
 
 const EMPTY_APPS: AppsState = {
   leftPinned: [],
@@ -356,8 +357,9 @@ export function App() {
   const [latestAlert, setLatestAlert] = useState<AgentAlertPayload | null>(null);
 
   const [cutoutWidth, setCutoutWidth] = useState<number>(DEFAULT_CUTOUT_WIDTH);
+  const [pillWidth, setPillWidth] = useState<number>(DEFAULT_PILL_WIDTH);
   const [expanded, setExpanded] = useState<boolean>(false);
-  const [expandedCardHeight, setExpandedCardHeight] = useState<number>(260);
+  const [expandedCardHeight, setExpandedCardHeight] = useState<number>(256);
   const [contextMenuRect, setContextMenuRect] = useState<HitRect | null>(null);
   const [viewportWidth, setViewportWidth] = useState<number>(() =>
     typeof window !== "undefined" ? window.innerWidth : 1920,
@@ -511,21 +513,35 @@ export function App() {
     void ipc.setNotchExpandedBounds({
       expanded: expanded || contextMenuRect !== null,
       windowHeight: targetHeight,
+      cutoutWidth,
+      pillWidth,
       hitRects,
     });
   }, [
     contextMenuRect,
+    cutoutWidth,
     expanded,
     expandedCardHeight,
+    pillWidth,
     system.fullscreenActive,
     viewportWidth,
   ]);
 
-  const handleCutoutWidthChange = useCallback((widthPx: number) => {
-    if (Number.isFinite(widthPx) && widthPx > 0) {
-      setCutoutWidth(widthPx);
-    }
-  }, []);
+  const handleCutoutWidthChange = useCallback(
+    (widthPx: number, nextPillWidthPx?: number) => {
+      if (Number.isFinite(widthPx) && widthPx > 0) {
+        setCutoutWidth(widthPx);
+      }
+      if (
+        nextPillWidthPx !== undefined &&
+        Number.isFinite(nextPillWidthPx) &&
+        nextPillWidthPx > 0
+      ) {
+        setPillWidth(nextPillWidthPx);
+      }
+    },
+    [],
+  );
 
   const handleExpandedChange = useCallback(
     (nextExpanded: boolean, cardHeightPx: number) => {

@@ -19,7 +19,7 @@ use crate::services::agents::{
     spawn_agents_file_watcher, sync_agent_windows, AgentStatusInput,
 };
 use crate::services::apps::{enumerate_taskbar_windows, launch_or_focus, reconcile_apps_state};
-use crate::services::config::{load_or_init_config, save_config};
+use crate::services::config::{discover_windows_taskbar_pins, load_or_init_config, save_config};
 use crate::services::media::{execute_media_action, read_media_state, MediaAction};
 use crate::services::system::{
     open_notification_center as sys_open_notification_center,
@@ -28,14 +28,15 @@ use crate::services::system::{
     toggle_master_mute, toggle_mic_mute as sys_toggle_mic_mute,
 };
 use crate::win32::appbar::{
-    apply_notch_window_bounds, detect_fullscreen_active, register_top_appbar,
-    set_window_fullscreen_hidden, unregister_top_appbar, TOP_BAR_LOGICAL_HEIGHT,
+    apply_notch_window_bounds, detect_fullscreen_active, ensure_top_work_area,
+    register_top_appbar, set_window_fullscreen_hidden, unregister_top_appbar,
+    TOP_BAR_LOGICAL_HEIGHT,
 };
 use crate::win32::taskbar_hide::{
     install_panic_restore_hook, restore_native_taskbar_unconditional, set_native_taskbar_visible,
-    toggle_native_taskbar, TaskbarGuard,
+    should_keep_native_taskbar, toggle_native_taskbar, TaskbarGuard,
 };
-use crate::win32::vibrancy::configure_top_bar_window;
+use crate::win32::vibrancy::{apply_window_acrylic_tint, configure_top_bar_window};
 
 /// Shared managed application state for IPC commands and background services.
 pub struct AppState {
@@ -192,6 +193,33 @@ fn unpin_app(
         *apps = next_apps.clone();
     }
 
+    let _ = app_handle.emit(events::APPS_UPDATED, &next_apps);
+    Ok(next_apps)
+}
+
+#[tauri::command]
+fn sync_windows_taskbar_pins(
+    app_handle: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<AppsState, String> {
+    let (left_pinned, right_pinned) = discover_windows_taskbar_pins();
+    let updated_cfg = {
+        let mut cfg = state
+            .config
+            .lock()
+            .map_err(|e| format!("Failed to lock config: {e}"))?;
+        cfg.left_pinned = left_pinned;
+        cfg.right_pinned = right_pinned;
+        let cloned = cfg.clone();
+        let _ = save_config(&cloned);
+        cloned
+    };
+
+    let windows = enumerate_taskbar_windows(state.our_hwnd_u64());
+    let next_apps = reconcile_apps_state(&updated_cfg, &windows);
+    if let Ok(mut apps) = state.apps.lock() {
+        *apps = next_apps.clone();
+    }
     let _ = app_handle.emit(events::APPS_UPDATED, &next_apps);
     Ok(next_apps)
 }
@@ -486,6 +514,9 @@ fn update_config(
 
     {
         let next_theme = read_theme_state(config.glass_mode);
+        let hwnd = state.main_hwnd.load(Ordering::SeqCst);
+        let is_dark_glass = config.glass_mode == crate::models::GlassMode::AutoWindows && next_theme.is_dark;
+        let _ = apply_window_acrylic_tint(hwnd, is_dark_glass);
         let mut theme = state
             .theme
             .lock()
@@ -712,7 +743,22 @@ fn spawn_background_services(app_handle: AppHandle) {
                         })
                         .unwrap_or(false);
                     if theme_changed {
+                        let hwnd = state.main_hwnd.load(Ordering::SeqCst);
+                        let is_dark_glass = glass_mode == crate::models::GlassMode::AutoWindows && next_theme.is_dark;
+                        let _ = apply_window_acrylic_tint(hwnd, is_dark_glass);
                         let _ = handle.emit(events::THEME_UPDATED, &next_theme);
+                    }
+
+                    if !fs_active {
+                        let hwnd = state.main_hwnd.load(Ordering::SeqCst);
+                        let hide_native = state
+                            .config
+                            .lock()
+                            .map(|c| c.hide_native_taskbar)
+                            .unwrap_or(true)
+                            && !should_keep_native_taskbar();
+                        let our = if hwnd != 0 { Some(hwnd) } else { None };
+                        ensure_top_work_area(our, TOP_BAR_LOGICAL_HEIGHT, hide_native);
                     }
 
                     let sys_changed = state
@@ -774,6 +820,10 @@ fn spawn_background_services(app_handle: AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    if !crate::win32::acquire_single_instance_mutex() {
+        return;
+    }
+
     // Always install panic restore hook BEFORE touching native taskbar visibility.
     install_panic_restore_hook();
     let _taskbar_guard = TaskbarGuard;
@@ -797,6 +847,16 @@ pub fn run() {
                 state.main_hwnd.store(raw_hwnd, Ordering::SeqCst);
 
                 let _ = configure_top_bar_window(raw_hwnd);
+                let is_dark_glass = {
+                    let gm = state
+                        .config
+                        .lock()
+                        .map(|c| c.glass_mode)
+                        .unwrap_or(crate::models::GlassMode::AutoWindows);
+                    let th = state.theme.lock().map(|t| t.is_dark).unwrap_or(false);
+                    gm == crate::models::GlassMode::AutoWindows && th
+                };
+                let _ = apply_window_acrylic_tint(raw_hwnd, is_dark_glass);
                 let _ = register_top_appbar(raw_hwnd, TOP_BAR_LOGICAL_HEIGHT);
 
                 let should_hide = state
@@ -818,6 +878,7 @@ pub fn run() {
             launch_or_focus_app,
             pin_app,
             unpin_app,
+            sync_windows_taskbar_pins,
             close_app_window,
             open_start_menu,
             // System & Theme
@@ -1027,16 +1088,18 @@ mod tests {
         let bounds = NotchBoundsPayload {
             expanded: true,
             window_height: 310.0,
+            cutout_width: Some(200.0),
+            pill_width: Some(176.0),
             hit_rects: vec![
                 HitRect {
                     x: 0.0,
                     y: 0.0,
                     width: 1920.0,
-                    height: 48.0,
+                    height: 40.0,
                 },
                 HitRect {
                     x: 755.0,
-                    y: 52.0,
+                    y: 46.0,
                     width: 410.0,
                     height: 224.0,
                 },
@@ -1052,10 +1115,30 @@ mod tests {
         assert!(regions[1].rounded_radius > 0);
         assert_eq!(regions[1].left, 1132);
 
-        // Normal maximized window under our 48px AppBar is NOT fullscreen.
-        assert!(!is_rect_covering_monitor(0, 48, 1920, 1080, 0, 0, 1920, 1080));
+        // Normal maximized window under our 40px AppBar is NOT fullscreen.
+        assert!(!is_rect_covering_monitor(0, 40, 1920, 1080, 0, 0, 1920, 1080));
         // Borderless fullscreen YouTube/game IS fullscreen.
         assert!(is_rect_covering_monitor(0, 0, 1920, 1080, 0, 0, 1920, 1080));
+    }
+
+    #[test]
+    fn taskband_favorites_parser_decodes_ordered_lnk_and_uwp_aumids() {
+        use crate::services::config::{parse_taskband_favorites_tokens, TaskbandToken};
+        let sample = "junk\0File Explorer.lnk\0\0Opera GX Browser.lnk\0\0Microsoft.WindowsStore_8wekyb3d8bbwe!App\0\05319275A.WhatsAppDesktop_cv1g1gvanyjgm!App\0\0File Explorer.lnk";
+        let utf16_bytes: Vec<u8> = sample
+            .encode_utf16()
+            .flat_map(|u| u.to_le_bytes())
+            .collect();
+        let tokens = parse_taskband_favorites_tokens(&utf16_bytes);
+        assert_eq!(
+            tokens,
+            vec![
+                TaskbandToken::Lnk("File Explorer.lnk".to_string()),
+                TaskbandToken::Lnk("Opera GX Browser.lnk".to_string()),
+                TaskbandToken::Aumid("Microsoft.WindowsStore_8wekyb3d8bbwe!App".to_string()),
+                TaskbandToken::Aumid("5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App".to_string()),
+            ]
+        );
     }
 
     #[test]

@@ -2,56 +2,56 @@
 
 /* ============================================================================
  * Quiet Luxury Liquid Glass Design System
- * - Default: Light Frosted Liquid Glass (high legibility on any wallpaper)
- * - Optional: Smoked Dark Frosted Glass ([data-glass-theme="dark"])
+ * - Harmonized for real Win32 DWM Acrylic behind-window Gaussian blur
+ * - [data-glass-theme="light"]: Crystal Frost Liquid Glass
+ * - [data-glass-theme="dark"]: Smoked Liquid Glass (matches Dark Mode Win11)
  * - Live Windows Accent Color (--win-accent / --win-accent-rgb)
  * - Emil Kowalski Motion Craft tokens (<300ms physical springs)
  * ============================================================================ */
 
 :root,
 [data-glass-theme="light"] {
-  /* Frosted Light Liquid Glass Surfaces */
-  --glass-bg: rgba(248, 250, 255, 0.72);
-  --glass-bg-elevated: rgba(252, 253, 255, 0.80);
-  --glass-bg-strong: rgba(252, 254, 255, 0.88);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.50);
-  --glass-bg-card: rgba(248, 251, 255, 0.82);
+  /* Crystal Frost Liquid Glass Surfaces (tuned for DWM Acrylic clarity) */
+  --glass-bg: rgba(244, 247, 252, 0.78);
+  --glass-bg-elevated: rgba(250, 252, 255, 0.86);
+  --glass-bg-strong: rgba(252, 253, 255, 0.92);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.56);
+  --glass-bg-card: rgba(246, 249, 254, 0.90);
 
   /* Specular Borders & Optical Rim Highlights */
-  --glass-border: rgba(255, 255, 255, 0.78);
-  --glass-border-subtle: rgba(15, 23, 42, 0.08);
-  --glass-rim-stroke: rgba(255, 255, 255, 0.90);
-  --glass-rim-outer: rgba(15, 23, 42, 0.11);
-  --glass-specular-top: rgba(255, 255, 255, 0.94);
-  --glass-specular-bottom: rgba(15, 23, 42, 0.06);
-  --glass-sheen-from: rgba(255, 255, 255, 0.52);
-  --glass-sheen-mid: rgba(255, 255, 255, 0.12);
-  --glass-sheen-to: rgba(241, 245, 249, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.88);
+  --glass-border-subtle: rgba(15, 23, 42, 0.10);
+  --glass-rim-stroke: rgba(255, 255, 255, 0.92);
+  --glass-rim-outer: rgba(15, 23, 42, 0.14);
+  --glass-specular-top: rgba(255, 255, 255, 0.95);
+  --glass-specular-bottom: rgba(15, 23, 42, 0.07);
+  --glass-sheen-from: rgba(255, 255, 255, 0.58);
+  --glass-sheen-mid: rgba(255, 255, 255, 0.14);
+  --glass-sheen-to: rgba(226, 232, 240, 0.08);
 
   /* Interactive States */
   --glass-hover: rgba(15, 23, 42, 0.065);
   --glass-active: rgba(15, 23, 42, 0.11);
-  --glass-divider: rgba(15, 23, 42, 0.14);
-  --glass-divider-highlight: rgba(255, 255, 255, 0.75);
+  --glass-divider: rgba(15, 23, 42, 0.15);
+  --glass-divider-highlight: rgba(255, 255, 255, 0.78);
 
   /* Soft Ambient Elevation Shadows */
   --glass-shadow:
-    0 10px 30px -6px rgba(15, 23, 42, 0.13),
+    0 10px 28px -6px rgba(15, 23, 42, 0.14),
     0 2px 8px -2px rgba(15, 23, 42, 0.06);
   --glass-shadow-pill:
-    0 12px 32px -6px rgba(15, 23, 42, 0.16),
+    0 10px 28px -6px rgba(15, 23, 42, 0.16),
     0 2px 10px -2px rgba(15, 23, 42, 0.08);
   --glass-shadow-menu:
-    0 18px 42px -8px rgba(15, 23, 42, 0.20),
-    0 4px 12px -2px rgba(15, 23, 42, 0.08);
-  --glass-drop-shadow-color: rgba(15, 23, 42, 0.14);
+    0 18px 42px -8px rgba(15, 23, 42, 0.22),
+    0 4px 12px -2px rgba(15, 23, 42, 0.09);
 
   /* Crisp Dark Ink Typography */
   --glass-text: #0f172a;
   --glass-text-secondary: #334155;
-  --glass-text-muted: rgba(51, 65, 85, 0.72);
+  --glass-text-muted: rgba(51, 65, 85, 0.76);
 
-  /* Live Windows Accent Color (synced dynamically from ThemeState) */
+  /* Live Windows Accent Color */
   --win-accent: #0078d4;
   --win-accent-rgb: 0, 120, 212;
   --accent-hex: var(--win-accent);
@@ -60,48 +60,47 @@
   /* Motion Craft Tokens */
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-snappy: cubic-bezier(0.2, 0.9, 0.2, 1);
-  --duration-fast: 150ms;
+  --duration-fast: 140ms;
   --duration-normal: 220ms;
 }
 
 [data-glass-theme="dark"] {
-  /* Smoked Dark Frosted Glass Surfaces */
-  --glass-bg: rgba(20, 24, 34, 0.76);
-  --glass-bg-elevated: rgba(24, 30, 44, 0.82);
-  --glass-bg-strong: rgba(22, 27, 40, 0.90);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.06);
-  --glass-bg-card: rgba(22, 27, 40, 0.84);
+  /* Smoked Liquid Glass Surfaces (tuned for Dark Mode Win11 + DWM Acrylic) */
+  --glass-bg: rgba(15, 18, 26, 0.72);
+  --glass-bg-elevated: rgba(12, 15, 22, 0.82);
+  --glass-bg-strong: rgba(16, 20, 30, 0.90);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.065);
+  --glass-bg-card: rgba(16, 20, 30, 0.86);
 
   /* Specular Borders & Optical Rim Highlights */
-  --glass-border: rgba(255, 255, 255, 0.17);
-  --glass-border-subtle: rgba(255, 255, 255, 0.10);
-  --glass-rim-stroke: rgba(255, 255, 255, 0.24);
-  --glass-rim-outer: rgba(0, 0, 0, 0.48);
-  --glass-specular-top: rgba(255, 255, 255, 0.22);
-  --glass-specular-bottom: rgba(0, 0, 0, 0.36);
-  --glass-sheen-from: rgba(255, 255, 255, 0.11);
-  --glass-sheen-mid: rgba(255, 255, 255, 0.03);
-  --glass-sheen-to: rgba(0, 0, 0, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-subtle: rgba(255, 255, 255, 0.11);
+  --glass-rim-stroke: rgba(255, 255, 255, 0.22);
+  --glass-rim-outer: rgba(0, 0, 0, 0.55);
+  --glass-specular-top: rgba(255, 255, 255, 0.24);
+  --glass-specular-bottom: rgba(0, 0, 0, 0.42);
+  --glass-sheen-from: rgba(255, 255, 255, 0.10);
+  --glass-sheen-mid: rgba(255, 255, 255, 0.025);
+  --glass-sheen-to: rgba(0, 0, 0, 0.10);
 
   /* Interactive States */
-  --glass-hover: rgba(255, 255, 255, 0.10);
-  --glass-active: rgba(255, 255, 255, 0.16);
+  --glass-hover: rgba(255, 255, 255, 0.105);
+  --glass-active: rgba(255, 255, 255, 0.17);
   --glass-divider: rgba(255, 255, 255, 0.16);
   --glass-divider-highlight: rgba(255, 255, 255, 0.06);
 
   /* Deep Ambient Elevation Shadows */
   --glass-shadow:
-    0 14px 38px -6px rgba(0, 0, 0, 0.50),
-    0 4px 12px -2px rgba(0, 0, 0, 0.30);
+    0 14px 36px -6px rgba(0, 0, 0, 0.52),
+    0 4px 12px -2px rgba(0, 0, 0, 0.34);
   --glass-shadow-pill:
-    0 16px 42px -6px rgba(0, 0, 0, 0.56),
-    0 3px 12px -2px rgba(0, 0, 0, 0.36);
+    0 14px 38px -6px rgba(0, 0, 0, 0.58),
+    0 3px 12px -2px rgba(0, 0, 0, 0.38);
   --glass-shadow-menu:
-    0 22px 48px -8px rgba(0, 0, 0, 0.65),
-    0 4px 14px -2px rgba(0, 0, 0, 0.42);
-  --glass-drop-shadow-color: rgba(0, 0, 0, 0.42);
+    0 22px 48px -8px rgba(0, 0, 0, 0.68),
+    0 4px 14px -2px rgba(0, 0, 0, 0.46);
 
-  /* Crisp Light Ink Typography */
+  /* Crisp Luminous Ink Typography */
   --glass-text: #f8fafc;
   --glass-text-secondary: #e2e8f0;
   --glass-text-muted: rgba(226, 232, 240, 0.72);
@@ -151,12 +150,12 @@ body,
     linear-gradient(
       180deg,
       var(--glass-sheen-from) 0%,
-      var(--glass-sheen-mid) 42%,
+      var(--glass-sheen-mid) 40%,
       var(--glass-sheen-to) 100%
     ),
     var(--glass-bg);
-  backdrop-filter: blur(28px) saturate(185%);
-  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
 }
 
 .liquid-glass-pill {
@@ -168,8 +167,8 @@ body,
       var(--glass-sheen-to) 100%
     ),
     var(--glass-bg-elevated);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(30px) saturate(195%);
+  -webkit-backdrop-filter: blur(30px) saturate(195%);
   border: 1px solid var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-specular-top),
@@ -183,12 +182,12 @@ body,
     linear-gradient(
       180deg,
       var(--glass-sheen-from) 0%,
-      var(--glass-sheen-mid) 35%,
+      var(--glass-sheen-mid) 34%,
       var(--glass-sheen-to) 100%
     ),
     var(--glass-bg-card);
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  backdrop-filter: blur(34px) saturate(195%);
+  -webkit-backdrop-filter: blur(34px) saturate(195%);
   border: 1px solid var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-specular-top),
@@ -206,8 +205,8 @@ body,
       var(--glass-sheen-to) 100%
     ),
     var(--glass-bg-strong);
-  backdrop-filter: blur(30px) saturate(190%);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
   border: 1px solid var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-specular-top),
@@ -223,7 +222,7 @@ body,
   box-shadow:
     inset 0 1px 0 var(--glass-specular-top),
     0 0 0 0.5px var(--glass-rim-outer),
-    0 8px 22px -4px rgba(15, 23, 42, 0.18);
+    0 8px 22px -4px rgba(15, 23, 42, 0.22);
   color: var(--glass-text);
 }
 
@@ -240,39 +239,10 @@ body,
 
 .glass-wing-divider {
   width: 1px;
-  height: 18px;
+  height: 15px;
   border-radius: 9999px;
   background: var(--glass-divider);
   box-shadow: 1px 0 0 var(--glass-divider-highlight);
-}
-
-/* Custom accent-tinted range slider (Volume, etc.) */
-input[type="range"].liquid-glass-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--glass-hover);
-  outline: none;
-  cursor: pointer;
-}
-
-input[type="range"].liquid-glass-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 15px;
-  height: 15px;
-  border-radius: 9999px;
-  background: #ffffff;
-  border: 2px solid var(--win-accent);
-  box-shadow:
-    0 2px 6px rgba(15, 23, 42, 0.22),
-    0 0 0 2px rgba(var(--win-accent-rgb), 0.16);
-  transition: transform var(--duration-fast) var(--ease-spring);
-}
-
-input[type="range"].liquid-glass-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.12);
 }
 
 /* Browser Preview Wallpaper (ONLY used outside Tauri desktop runtime) */

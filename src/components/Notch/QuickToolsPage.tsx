@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Bell,
   Bluetooth,
@@ -42,6 +42,7 @@ export function QuickToolsPage({
 }: QuickToolsPageProps) {
   const [localVolume, setLocalVolume] = useState(system.volumePercent);
   const [isDraggingVolume, setIsDraggingVolume] = useState(false);
+  const capsuleRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!isDraggingVolume) {
@@ -60,11 +61,23 @@ export function QuickToolsPage({
     ? "border-white/20 bg-white/[0.14] text-white"
     : "border-white/90 bg-white/88 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_8px_rgba(15,23,42,0.06)]";
 
-  const handleVolumeChange = (value: number) => {
+  const handleVolumeChange = useCallback((value: number) => {
     const clamped = Math.max(0, Math.min(100, Math.round(value)));
     setLocalVolume(clamped);
     void ipc.setVolume(clamped);
-  };
+  }, []);
+
+  const updateVolumeFromPointer = useCallback(
+    (clientX: number) => {
+      const el = capsuleRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = (clientX - rect.left) / rect.width;
+      handleVolumeChange(ratio * 100);
+    },
+    [handleVolumeChange],
+  );
 
   return (
     <div className="flex h-[166px] w-full flex-col justify-between gap-2 px-3.5 py-2">
@@ -148,28 +161,81 @@ export function QuickToolsPage({
         </motion.button>
       </div>
 
-      {/* Row 2: Volume Slider Row */}
+      {/* Row 2: Tactile Liquid Glass Capsule Volume Slider (Apple Control Center aesthetic) */}
       <div
+        ref={capsuleRef}
+        role="slider"
+        aria-label="Master Volume"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={displayedVolume}
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+            e.preventDefault();
+            handleVolumeChange(displayedVolume + 5);
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+            e.preventDefault();
+            handleVolumeChange(displayedVolume - 5);
+          }
+        }}
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          if ((e.target as HTMLElement).closest("button")) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setIsDraggingVolume(true);
+          updateVolumeFromPointer(e.clientX);
+        }}
+        onPointerMove={(e) => {
+          if (!isDraggingVolume) return;
+          updateVolumeFromPointer(e.clientX);
+        }}
+        onPointerUp={() => setIsDraggingVolume(false)}
+        onPointerCancel={() => setIsDraggingVolume(false)}
         className={cn(
-          "flex items-center gap-2.5 rounded-2xl border px-3 py-2",
+          "relative flex h-[38px] items-center justify-between overflow-hidden rounded-[14px] border px-2.5 select-none cursor-ew-resize",
           isDarkGlass
-            ? "border-white/10 bg-white/[0.06]"
-            : "border-white/80 bg-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]",
+            ? "border-white/12 bg-white/[0.07]"
+            : "border-white/85 bg-white/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.90)]",
         )}
-        onPointerDown={(e) => e.stopPropagation()}
       >
+        {/* Liquid Glass Fill */}
+        <motion.div
+          aria-hidden="true"
+          animate={{ width: `${displayedVolume}%` }}
+          transition={
+            isDraggingVolume
+              ? { duration: 0 }
+              : { type: "spring", stiffness: 520, damping: 38 }
+          }
+          className="pointer-events-none absolute inset-y-0 left-0 rounded-r-xl"
+          style={{
+            background: system.volumeMuted
+              ? isDarkGlass
+                ? "rgba(148, 163, 184, 0.22)"
+                : "rgba(148, 163, 184, 0.26)"
+              : isDarkGlass
+                ? `linear-gradient(90deg, color-mix(in srgb, ${accentHex} 45%, rgba(255,255,255,0.08)) 0%, color-mix(in srgb, ${accentHex} 64%, rgba(255,255,255,0.16)) 100%)`
+                : `linear-gradient(90deg, color-mix(in srgb, ${accentHex} 24%, rgba(255,255,255,0.65)) 0%, color-mix(in srgb, ${accentHex} 38%, rgba(255,255,255,0.75)) 100%)`,
+            boxShadow:
+              displayedVolume > 2 && !system.volumeMuted
+                ? `inset -1px 0 0 rgba(255,255,255,0.45), inset 0 1px 0 rgba(255,255,255,0.35)`
+                : undefined,
+          }}
+        />
+
         <motion.button
           type="button"
           whileTap={{ scale: 0.88 }}
           onClick={() => void ipc.toggleMute()}
           aria-label={system.volumeMuted ? "Unmute volume" : "Mute volume"}
           className={cn(
-            "flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-colors cursor-pointer",
+            "relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors cursor-pointer",
             system.volumeMuted
-              ? "bg-rose-500/15 text-rose-500"
+              ? "bg-rose-500/20 text-rose-500"
               : isDarkGlass
-                ? "text-white/85 hover:bg-white/10"
-                : "text-slate-700 hover:bg-slate-900/[0.06]",
+                ? "text-white/95 hover:bg-white/12"
+                : "text-slate-800 hover:bg-slate-900/[0.06]",
           )}
         >
           {system.volumeMuted || displayedVolume === 0 ? (
@@ -181,34 +247,7 @@ export function QuickToolsPage({
           )}
         </motion.button>
 
-        {/* Smooth Accent-Colored Range Slider */}
-        <div className="relative flex flex-1 items-center">
-          <input
-            type="range"
-            min={0}
-            max={100}
-            value={displayedVolume}
-            aria-label="Master Volume"
-            onPointerDown={() => setIsDraggingVolume(true)}
-            onPointerUp={() => setIsDraggingVolume(false)}
-            onBlur={() => setIsDraggingVolume(false)}
-            onChange={(e) => handleVolumeChange(Number(e.target.value))}
-            className="liquid-glass-slider w-full"
-            style={{
-              background: `linear-gradient(to right, ${
-                system.volumeMuted ? "rgba(148, 163, 184, 0.55)" : accentHex
-              } 0%, ${
-                system.volumeMuted ? "rgba(148, 163, 184, 0.55)" : accentHex
-              } ${displayedVolume}%, ${
-                isDarkGlass ? "rgba(255, 255, 255, 0.14)" : "rgba(15, 23, 42, 0.10)"
-              } ${displayedVolume}%, ${
-                isDarkGlass ? "rgba(255, 255, 255, 0.14)" : "rgba(15, 23, 42, 0.10)"
-              } 100%)`,
-            }}
-          />
-        </div>
-
-        <span className="w-8 shrink-0 text-right text-[11px] font-semibold tabular-nums text-[var(--glass-text-muted)]">
+        <span className="relative z-10 pr-1 text-[11.5px] font-semibold tabular-nums text-[var(--glass-text)]">
           {displayedVolume}%
         </span>
       </div>

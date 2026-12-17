@@ -101,6 +101,9 @@ pub fn friendly_source_app(aumid: &str) -> Option<String> {
     if lower.contains("spotify") {
         return Some("Spotify".to_string());
     }
+    if lower.contains("operagx") || lower.contains("opera") {
+        return Some("Opera GX".to_string());
+    }
     if lower.contains("chrome") {
         return Some("Chrome".to_string());
     }

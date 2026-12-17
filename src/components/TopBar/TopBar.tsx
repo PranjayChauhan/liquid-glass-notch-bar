@@ -29,9 +29,9 @@ import { AppContextMenu } from "./AppContextMenu";
 import { AppIcon } from "./AppIcon";
 import { StartButton } from "./StartButton";
 
-export const TOP_BAR_HEIGHT = 48;
-const TOP_BRIDGE_Y = 3.5;
-const SCOOP_FLARE = 22;
+export const TOP_BAR_HEIGHT = 40;
+const TOP_BRIDGE_Y = 2.0;
+const SCOOP_FLARE = 16;
 
 export interface TopBarProps {
   apps: AppsState;
@@ -58,14 +58,14 @@ const DIVIDER_SPRING = {
 };
 
 /**
- * Builds the closed SVG silhouette path for the single connected 48px TopBar
+ * Builds the closed SVG silhouette path for the single connected 40px TopBar
  * with a smooth, anti-aliased inward-curved concave scoop in the dead center.
  */
 function buildTopBarFillPath(width: number, cutoutWidth: number): string {
   const w = Math.max(320, width);
   const h = TOP_BAR_HEIGHT;
   const cx = w / 2;
-  const r = Math.max(82, Math.min(cutoutWidth / 2, w * 0.36));
+  const r = Math.max(64, Math.min(cutoutWidth / 2, w * 0.36));
   const flare = SCOOP_FLARE;
   const topY = TOP_BRIDGE_Y;
   const midY = (topY + h) / 2;
@@ -80,11 +80,11 @@ function buildTopBarFillPath(width: number, cutoutWidth: number): string {
     `L ${w.toFixed(2)} 0`,
     `L ${w.toFixed(2)} ${h}`,
     `L ${rxOut.toFixed(2)} ${h}`,
-    `C ${(cx + r + 9).toFixed(2)} ${h} ${(cx + r + 2).toFixed(2)} ${(midY + 13).toFixed(2)} ${(cx + r).toFixed(2)} ${midY.toFixed(2)}`,
-    `C ${(cx + r - 2).toFixed(2)} ${(midY - 13).toFixed(2)} ${(cx + r - 9).toFixed(2)} ${topY} ${rxIn.toFixed(2)} ${topY}`,
+    `C ${(cx + r + 7.5).toFixed(2)} ${h} ${(cx + r + 1.8).toFixed(2)} ${(midY + 10.5).toFixed(2)} ${(cx + r).toFixed(2)} ${midY.toFixed(2)}`,
+    `C ${(cx + r - 1.8).toFixed(2)} ${(midY - 10.5).toFixed(2)} ${(cx + r - 7.5).toFixed(2)} ${topY} ${rxIn.toFixed(2)} ${topY}`,
     `L ${lxIn.toFixed(2)} ${topY}`,
-    `C ${(cx - r + 9).toFixed(2)} ${topY} ${(cx - r + 2).toFixed(2)} ${(midY - 13).toFixed(2)} ${(cx - r).toFixed(2)} ${midY.toFixed(2)}`,
-    `C ${(cx - r - 2).toFixed(2)} ${(midY + 13).toFixed(2)} ${(cx - r - 9).toFixed(2)} ${h} ${lxOut.toFixed(2)} ${h}`,
+    `C ${(cx - r + 7.5).toFixed(2)} ${topY} ${(cx - r + 1.8).toFixed(2)} ${(midY - 10.5).toFixed(2)} ${(cx - r).toFixed(2)} ${midY.toFixed(2)}`,
+    `C ${(cx - r - 1.8).toFixed(2)} ${(midY + 10.5).toFixed(2)} ${(cx - r - 7.5).toFixed(2)} ${h} ${lxOut.toFixed(2)} ${h}`,
     `L 0 ${h}`,
     `Z`,
   ].join(" ");
@@ -92,14 +92,14 @@ function buildTopBarFillPath(width: number, cutoutWidth: number): string {
 
 /**
  * Builds the open specular rim stroke path tracing the bottom edge and the
- * smooth inward-curved concave cutout (inset slightly so strokes stay sharp).
+ * smooth inward-curved concave cutout.
  */
 function buildTopBarRimPath(width: number, cutoutWidth: number): string {
   const w = Math.max(320, width);
-  const yBot = TOP_BAR_HEIGHT - 0.75;
+  const yBot = TOP_BAR_HEIGHT - 0.65;
   const yTop = TOP_BRIDGE_Y + 0.5;
   const cx = w / 2;
-  const r = Math.max(82, Math.min(cutoutWidth / 2, w * 0.36));
+  const r = Math.max(64, Math.min(cutoutWidth / 2, w * 0.36));
   const flare = SCOOP_FLARE;
   const midY = (yTop + yBot) / 2;
 
@@ -111,11 +111,11 @@ function buildTopBarRimPath(width: number, cutoutWidth: number): string {
   return [
     `M 0 ${yBot.toFixed(2)}`,
     `L ${lxOut.toFixed(2)} ${yBot.toFixed(2)}`,
-    `C ${(cx - r - 9).toFixed(2)} ${yBot.toFixed(2)} ${(cx - r - 2).toFixed(2)} ${(midY + 13).toFixed(2)} ${(cx - r).toFixed(2)} ${midY.toFixed(2)}`,
-    `C ${(cx - r + 2).toFixed(2)} ${(midY - 13).toFixed(2)} ${(cx - r + 9).toFixed(2)} ${yTop.toFixed(2)} ${lxIn.toFixed(2)} ${yTop.toFixed(2)}`,
+    `C ${(cx - r - 7.5).toFixed(2)} ${yBot.toFixed(2)} ${(cx - r - 1.8).toFixed(2)} ${(midY + 10.5).toFixed(2)} ${(cx - r).toFixed(2)} ${midY.toFixed(2)}`,
+    `C ${(cx - r + 1.8).toFixed(2)} ${(midY - 10.5).toFixed(2)} ${(cx - r + 7.5).toFixed(2)} ${yTop.toFixed(2)} ${lxIn.toFixed(2)} ${yTop.toFixed(2)}`,
     `L ${rxIn.toFixed(2)} ${yTop.toFixed(2)}`,
-    `C ${(cx + r - 9).toFixed(2)} ${yTop.toFixed(2)} ${(cx + r - 2).toFixed(2)} ${(midY - 13).toFixed(2)} ${(cx + r).toFixed(2)} ${midY.toFixed(2)}`,
-    `C ${(cx + r + 2).toFixed(2)} ${(midY + 13).toFixed(2)} ${(cx + r + 9).toFixed(2)} ${yBot.toFixed(2)} ${rxOut.toFixed(2)} ${yBot.toFixed(2)}`,
+    `C ${(cx + r - 7.5).toFixed(2)} ${yTop.toFixed(2)} ${(cx + r - 1.8).toFixed(2)} ${(midY - 10.5).toFixed(2)} ${(cx + r).toFixed(2)} ${midY.toFixed(2)}`,
+    `C ${(cx + r + 1.8).toFixed(2)} ${(midY + 10.5).toFixed(2)} ${(cx + r + 7.5).toFixed(2)} ${yBot.toFixed(2)} ${rxOut.toFixed(2)} ${yBot.toFixed(2)}`,
     `L ${w.toFixed(2)} ${yBot.toFixed(2)}`,
   ].join(" ");
 }
@@ -126,9 +126,9 @@ interface ContextMenuState {
 }
 
 /**
- * Full-width connected Liquid Glass Top Bar with a spring-animated inward-curved
- * concave center cutout (`Sync & Drop`), Start button, Left/Right pinned wings,
- * frosted glass divider, and animated unpinned running apps.
+ * Full-width connected 40px Liquid Glass Top Bar with a spring-animated inward-curved
+ * concave center cutout (`Sync & Drop`), Start button on far-left, mirror-symmetrical
+ * Left/Right pinned wings hugging the center cutout, frosted divider, and running unpinned apps.
  */
 export function TopBar({
   apps,
@@ -147,25 +147,28 @@ export function TopBar({
   const innerRimPathRef = useRef<SVGPathElement>(null);
 
   const [barWidth, setBarWidth] = useState<number>(() =>
-    typeof window !== "undefined" ? window.innerWidth : 1440,
+    typeof window !== "undefined" ? window.innerWidth : 1536,
   );
   const barWidthRef = useRef(barWidth);
   barWidthRef.current = barWidth;
 
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
 
-  // Emil Kowalski physical spring driving cutout width & synced Right Wing offset
+  // Emil Kowalski physical spring driving cutout width & mirrored Left/Right wing spacing
   const smoothCutoutWidth = useSpring(cutoutWidth, CUTOUT_SPRING);
-  const rightWingOffsetX = useTransform(
+  const leftWingRightPos = useTransform(
     smoothCutoutWidth,
-    (latest) => Math.round(latest / 2) + 30,
+    (latest) => Math.round(barWidth / 2 + latest / 2 + 18),
+  );
+  const rightWingLeftPos = useTransform(
+    smoothCutoutWidth,
+    (latest) => Math.round(barWidth / 2 + latest / 2 + 18),
   );
 
   useEffect(() => {
     smoothCutoutWidth.set(cutoutWidth);
   }, [cutoutWidth, smoothCutoutWidth]);
 
-  // Measure header width accurately for pixel-exact SVG paths & CSS clip-path
   useEffect(() => {
     const el = headerRef.current;
     if (!el) return;
@@ -207,17 +210,14 @@ export function TopBar({
     }
   }, []);
 
-  // Synchronously paint geometry before first frame and whenever barWidth changes
   useLayoutEffect(() => {
     applyCutoutGeometry(barWidth, smoothCutoutWidth.get());
   }, [applyCutoutGeometry, barWidth, smoothCutoutWidth]);
 
-  // Update DOM geometry at 60/120fps directly from the spring without React re-renders
   useMotionValueEvent(smoothCutoutWidth, "change", (latest) => {
     applyCutoutGeometry(barWidthRef.current, latest);
   });
 
-  // Notify parent of open context menu hit rect for Tauri click-through bounds
   useEffect(() => {
     if (!onContextMenuRectChange) return;
     if (!contextMenu) {
@@ -231,7 +231,7 @@ export function TopBar({
     );
     onContextMenuRectChange({
       x: Math.round(clampedLeft - 6),
-      y: 48,
+      y: TOP_BAR_HEIGHT,
       width: menuWidth + 12,
       height: 196,
     });
@@ -293,9 +293,7 @@ export function TopBar({
   const isDarkGlass =
     config.glassMode === "auto-windows" && theme.isDark === true;
 
-  // Safe max-width bounds so wings never visually overlap the curved cutout
-  const leftWingMaxWidth = Math.max(120, Math.floor(barWidth / 2 - cutoutWidth / 2 - 42));
-  const rightWingMaxWidth = Math.max(120, Math.floor(barWidth / 2 - cutoutWidth / 2 - 44));
+  const leftEdgeStart = config.showStartButton ? 52 : 12;
 
   return (
     <header
@@ -303,15 +301,15 @@ export function TopBar({
       data-glass-theme={isDarkGlass ? "dark" : "light"}
       data-cutout-width={Math.round(cutoutWidth)}
       className={cn(
-        "relative h-[48px] w-full overflow-visible select-none",
+        "relative h-[40px] w-full overflow-visible select-none",
         className,
       )}
     >
-      {/* Layer 0: Soft curved ambient drop-shadow (sibling behind glass so backdrop-filter stays 100% crisp) */}
+      {/* Layer 0: Soft curved ambient drop-shadow */}
       <svg
         width={barWidth}
-        height={TOP_BAR_HEIGHT + 24}
-        viewBox={`0 0 ${barWidth} ${TOP_BAR_HEIGHT + 24}`}
+        height={TOP_BAR_HEIGHT + 20}
+        viewBox={`0 0 ${barWidth} ${TOP_BAR_HEIGHT + 20}`}
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-0 z-0 overflow-visible"
       >
@@ -325,17 +323,17 @@ export function TopBar({
           >
             <feDropShadow
               dx="0"
-              dy="6"
-              stdDeviation="7"
+              dy="4"
+              stdDeviation="6"
               floodColor={
-                isDarkGlass ? "rgba(0, 0, 0, 0.55)" : "rgba(15, 23, 42, 0.16)"
+                isDarkGlass ? "rgba(0, 0, 0, 0.52)" : "rgba(15, 23, 42, 0.14)"
               }
             />
           </filter>
         </defs>
         <path
           ref={shadowPathRef}
-          fill={isDarkGlass ? "rgba(12, 16, 24, 0.35)" : "rgba(255, 255, 255, 0.25)"}
+          fill={isDarkGlass ? "rgba(10, 12, 18, 0.28)" : "rgba(255, 255, 255, 0.20)"}
           filter="url(#liquid-topbar-shadow)"
         />
       </svg>
@@ -344,7 +342,7 @@ export function TopBar({
       <div
         ref={backdropRef}
         aria-hidden="true"
-        className="liquid-glass-bar-fill pointer-events-auto absolute top-0 left-0 z-10 h-[48px] w-full"
+        className="liquid-glass-bar-fill pointer-events-auto absolute top-0 left-0 z-10 h-[40px] w-full"
       />
 
       {/* Layer 2: Crisp Anti-Aliased Specular Rim Tracing Bottom Edge & Concave Cutout */}
@@ -355,7 +353,6 @@ export function TopBar({
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-0 z-20"
       >
-        {/* Top inner specular highlight */}
         <line
           x1="0"
           y1="0.5"
@@ -364,43 +361,46 @@ export function TopBar({
           stroke="var(--glass-specular-top)"
           strokeWidth="1"
         />
-        {/* Subtle outer hairline edge for definition on bright & dark wallpapers */}
         <path
           ref={outerRimPathRef}
           fill="none"
           stroke="var(--glass-rim-outer)"
-          strokeWidth="1.5"
+          strokeWidth="1.4"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* Crisp bright optical glass specular rim along bottom & curved concave scoop */}
         <path
           ref={innerRimPathRef}
           fill="none"
           stroke="var(--glass-rim-stroke)"
-          strokeWidth="1.15"
+          strokeWidth="1.05"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
       </svg>
 
-      {/* Layer 3A: Far-Left Start Button + Left Pinned Wing (fixed muscle-memory positions) */}
-      <div
-        style={{ maxWidth: leftWingMaxWidth }}
-        className="pointer-events-auto absolute top-0 left-3 z-30 flex h-[48px] items-center gap-1"
-      >
-        {config.showStartButton && <StartButton />}
-
-        {config.showStartButton && apps.leftPinned.length > 0 && (
+      {/* Layer 3A-Start: Far-Left Windows Start Button */}
+      {config.showStartButton && (
+        <div className="pointer-events-auto absolute top-0 left-2.5 z-30 flex h-[40px] items-center gap-1.5">
+          <StartButton />
           <span
             aria-hidden="true"
-            className="glass-wing-divider mx-1 shrink-0 opacity-75"
+            className="glass-wing-divider shrink-0 opacity-70"
           />
-        )}
+        </div>
+      )}
 
+      {/* Layer 3A: Left Pinned Wing (mirrored right-aligned toward center cutout) */}
+      <motion.div
+        style={{
+          left: leftEdgeStart,
+          right: leftWingRightPos,
+        }}
+        className="pointer-events-auto absolute top-0 z-30 flex h-[40px] items-center justify-end overflow-x-auto overflow-y-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         <nav
           aria-label="Left Pinned Applications"
-          className="flex items-center gap-1"
+          className="flex shrink-0 items-center gap-[3px]"
         >
           <AnimatePresence initial={false} mode="popLayout">
             {apps.leftPinned.map((app) => (
@@ -413,21 +413,24 @@ export function TopBar({
             ))}
           </AnimatePresence>
         </nav>
-      </div>
+      </motion.div>
 
-      {/* Layer 3B: Center Dynamic Island Notch Slot (nestled cleanly inside the curved cutout) */}
-      <div className="pointer-events-none absolute top-[6px] left-1/2 z-40 flex -translate-x-1/2 justify-center overflow-visible">
+      {/* Layer 3B: Center Dynamic Island Notch Slot */}
+      <div className="pointer-events-none absolute top-[4px] left-1/2 z-40 flex -translate-x-1/2 justify-center overflow-visible">
         <div className="pointer-events-auto">{children}</div>
       </div>
 
-      {/* Layer 3C: Right Wing (Fixed Pinned Apps -> Frosted Divider -> Animated Unpinned Running Apps) */}
+      {/* Layer 3C: Right Wing (mirrored left-aligned outward from center cutout) */}
       <motion.div
-        style={{ x: rightWingOffsetX, maxWidth: rightWingMaxWidth }}
-        className="pointer-events-auto absolute top-0 left-1/2 z-30 flex h-[48px] items-center gap-1"
+        style={{
+          left: rightWingLeftPos,
+          right: 10,
+        }}
+        className="pointer-events-auto absolute top-0 z-30 flex h-[40px] items-center justify-start gap-[3px] overflow-x-auto overflow-y-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <nav
           aria-label="Right Pinned Applications"
-          className="flex items-center gap-1"
+          className="flex shrink-0 items-center gap-[3px]"
         >
           <AnimatePresence initial={false} mode="popLayout">
             {apps.rightPinned.map((app) => (
@@ -450,14 +453,14 @@ export function TopBar({
               animate={{ opacity: 1, scaleY: 1 }}
               exit={{ opacity: 0, scaleY: 0.4 }}
               transition={DIVIDER_SPRING}
-              className="glass-wing-divider mx-1.5 shrink-0"
+              className="glass-wing-divider mx-1 shrink-0"
             />
           )}
         </AnimatePresence>
 
         <nav
           aria-label="Running Unpinned Applications"
-          className="flex items-center gap-1"
+          className="flex shrink-0 items-center gap-[3px]"
         >
           <AnimatePresence initial={false} mode="popLayout">
             {apps.unpinnedRunning.map((app) => (
