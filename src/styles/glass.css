@@ -1,23 +1,110 @@
 @import "tailwindcss";
 
-:root {
-  --glass-bg: rgba(255, 255, 255, 0.56);
-  --glass-bg-elevated: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.65);
-  --glass-shadow: 0 8px 32px rgba(15, 23, 42, 0.14);
+/* ============================================================================
+ * Quiet Luxury Liquid Glass Design System
+ * - Default: Light Frosted Liquid Glass (high legibility on any wallpaper)
+ * - Optional: Smoked Dark Frosted Glass ([data-glass-theme="dark"])
+ * - Live Windows Accent Color (--win-accent / --win-accent-rgb)
+ * - Emil Kowalski Motion Craft tokens (<300ms physical springs)
+ * ============================================================================ */
+
+:root,
+[data-glass-theme="light"] {
+  /* Frosted Light Liquid Glass Surfaces */
+  --glass-bg: rgba(248, 250, 255, 0.72);
+  --glass-bg-elevated: rgba(252, 253, 255, 0.80);
+  --glass-bg-strong: rgba(252, 254, 255, 0.88);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.50);
+  --glass-bg-card: rgba(248, 251, 255, 0.82);
+
+  /* Specular Borders & Optical Rim Highlights */
+  --glass-border: rgba(255, 255, 255, 0.78);
+  --glass-border-subtle: rgba(15, 23, 42, 0.08);
+  --glass-rim-stroke: rgba(255, 255, 255, 0.90);
+  --glass-rim-outer: rgba(15, 23, 42, 0.11);
+  --glass-specular-top: rgba(255, 255, 255, 0.94);
+  --glass-specular-bottom: rgba(15, 23, 42, 0.06);
+  --glass-sheen-from: rgba(255, 255, 255, 0.52);
+  --glass-sheen-mid: rgba(255, 255, 255, 0.12);
+  --glass-sheen-to: rgba(241, 245, 249, 0.06);
+
+  /* Interactive States */
+  --glass-hover: rgba(15, 23, 42, 0.065);
+  --glass-active: rgba(15, 23, 42, 0.11);
+  --glass-divider: rgba(15, 23, 42, 0.14);
+  --glass-divider-highlight: rgba(255, 255, 255, 0.75);
+
+  /* Soft Ambient Elevation Shadows */
+  --glass-shadow:
+    0 10px 30px -6px rgba(15, 23, 42, 0.13),
+    0 2px 8px -2px rgba(15, 23, 42, 0.06);
+  --glass-shadow-pill:
+    0 12px 32px -6px rgba(15, 23, 42, 0.16),
+    0 2px 10px -2px rgba(15, 23, 42, 0.08);
+  --glass-shadow-menu:
+    0 18px 42px -8px rgba(15, 23, 42, 0.20),
+    0 4px 12px -2px rgba(15, 23, 42, 0.08);
+  --glass-drop-shadow-color: rgba(15, 23, 42, 0.14);
+
+  /* Crisp Dark Ink Typography */
   --glass-text: #0f172a;
-  --glass-text-muted: rgba(15, 23, 42, 0.66);
-  --accent-hex: #0078d4;
-  --accent-rgb: 0, 120, 212;
+  --glass-text-secondary: #334155;
+  --glass-text-muted: rgba(51, 65, 85, 0.72);
+
+  /* Live Windows Accent Color (synced dynamically from ThemeState) */
+  --win-accent: #0078d4;
+  --win-accent-rgb: 0, 120, 212;
+  --accent-hex: var(--win-accent);
+  --accent-rgb: var(--win-accent-rgb);
+
+  /* Motion Craft Tokens */
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 220ms;
 }
 
 [data-glass-theme="dark"] {
-  --glass-bg: rgba(18, 22, 32, 0.62);
-  --glass-bg-elevated: rgba(24, 30, 44, 0.78);
-  --glass-border: rgba(255, 255, 255, 0.16);
-  --glass-shadow: 0 10px 36px rgba(0, 0, 0, 0.42);
+  /* Smoked Dark Frosted Glass Surfaces */
+  --glass-bg: rgba(20, 24, 34, 0.76);
+  --glass-bg-elevated: rgba(24, 30, 44, 0.82);
+  --glass-bg-strong: rgba(22, 27, 40, 0.90);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.06);
+  --glass-bg-card: rgba(22, 27, 40, 0.84);
+
+  /* Specular Borders & Optical Rim Highlights */
+  --glass-border: rgba(255, 255, 255, 0.17);
+  --glass-border-subtle: rgba(255, 255, 255, 0.10);
+  --glass-rim-stroke: rgba(255, 255, 255, 0.24);
+  --glass-rim-outer: rgba(0, 0, 0, 0.48);
+  --glass-specular-top: rgba(255, 255, 255, 0.22);
+  --glass-specular-bottom: rgba(0, 0, 0, 0.36);
+  --glass-sheen-from: rgba(255, 255, 255, 0.11);
+  --glass-sheen-mid: rgba(255, 255, 255, 0.03);
+  --glass-sheen-to: rgba(0, 0, 0, 0.08);
+
+  /* Interactive States */
+  --glass-hover: rgba(255, 255, 255, 0.10);
+  --glass-active: rgba(255, 255, 255, 0.16);
+  --glass-divider: rgba(255, 255, 255, 0.16);
+  --glass-divider-highlight: rgba(255, 255, 255, 0.06);
+
+  /* Deep Ambient Elevation Shadows */
+  --glass-shadow:
+    0 14px 38px -6px rgba(0, 0, 0, 0.50),
+    0 4px 12px -2px rgba(0, 0, 0, 0.30);
+  --glass-shadow-pill:
+    0 16px 42px -6px rgba(0, 0, 0, 0.56),
+    0 3px 12px -2px rgba(0, 0, 0, 0.36);
+  --glass-shadow-menu:
+    0 22px 48px -8px rgba(0, 0, 0, 0.65),
+    0 4px 14px -2px rgba(0, 0, 0, 0.42);
+  --glass-drop-shadow-color: rgba(0, 0, 0, 0.42);
+
+  /* Crisp Light Ink Typography */
   --glass-text: #f8fafc;
-  --glass-text-muted: rgba(248, 250, 252, 0.68);
+  --glass-text-secondary: #e2e8f0;
+  --glass-text-muted: rgba(226, 232, 240, 0.72);
 }
 
 html,
@@ -29,25 +116,179 @@ body,
   padding: 0;
   background: transparent;
   font-family:
-    "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont,
-    sans-serif;
+    "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI",
+    -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
   color: var(--glass-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
+/* ============================================================================
+ * Core Liquid Glass Surface Primitives
+ * ============================================================================ */
+
 .liquid-glass-surface {
-  background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  background:
+    linear-gradient(
+      180deg,
+      var(--glass-sheen-from) 0%,
+      var(--glass-sheen-mid) 46%,
+      var(--glass-sheen-to) 100%
+    ),
+    var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular-top),
+    inset 0 -0.5px 0 var(--glass-specular-bottom),
+    var(--glass-shadow);
+}
+
+.liquid-glass-bar-fill {
+  background:
+    linear-gradient(
+      180deg,
+      var(--glass-sheen-from) 0%,
+      var(--glass-sheen-mid) 42%,
+      var(--glass-sheen-to) 100%
+    ),
+    var(--glass-bg);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
 }
 
 .liquid-glass-pill {
-  background: var(--glass-bg-elevated);
+  background:
+    linear-gradient(
+      180deg,
+      var(--glass-sheen-from) 0%,
+      var(--glass-sheen-mid) 48%,
+      var(--glass-sheen-to) 100%
+    ),
+    var(--glass-bg-elevated);
   backdrop-filter: blur(28px) saturate(190%);
   -webkit-backdrop-filter: blur(28px) saturate(190%);
   border: 1px solid var(--glass-border);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.75),
-    var(--glass-shadow);
+    inset 0 1px 0 var(--glass-specular-top),
+    inset 0 -0.5px 0 var(--glass-specular-bottom),
+    0 0 0 0.5px var(--glass-rim-outer),
+    var(--glass-shadow-pill);
+}
+
+.liquid-glass-card {
+  background:
+    linear-gradient(
+      180deg,
+      var(--glass-sheen-from) 0%,
+      var(--glass-sheen-mid) 35%,
+      var(--glass-sheen-to) 100%
+    ),
+    var(--glass-bg-card);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular-top),
+    inset 0 -0.5px 0 var(--glass-specular-bottom),
+    0 0 0 0.5px var(--glass-rim-outer),
+    var(--glass-shadow-pill);
+}
+
+.liquid-glass-menu {
+  background:
+    linear-gradient(
+      180deg,
+      var(--glass-sheen-from) 0%,
+      var(--glass-sheen-mid) 36%,
+      var(--glass-sheen-to) 100%
+    ),
+    var(--glass-bg-strong);
+  backdrop-filter: blur(30px) saturate(190%);
+  -webkit-backdrop-filter: blur(30px) saturate(190%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular-top),
+    0 0 0 0.5px var(--glass-rim-outer),
+    var(--glass-shadow-menu);
+}
+
+.liquid-glass-tooltip {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular-top),
+    0 0 0 0.5px var(--glass-rim-outer),
+    0 8px 22px -4px rgba(15, 23, 42, 0.18);
+  color: var(--glass-text);
+}
+
+/* ============================================================================
+ * Interactive Controls & Accent Focus Rings
+ * ============================================================================ */
+
+.glass-focus-ring:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px rgba(var(--win-accent-rgb), 0.55),
+    0 0 0 4px rgba(var(--win-accent-rgb), 0.18);
+}
+
+.glass-wing-divider {
+  width: 1px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--glass-divider);
+  box-shadow: 1px 0 0 var(--glass-divider-highlight);
+}
+
+/* Custom accent-tinted range slider (Volume, etc.) */
+input[type="range"].liquid-glass-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--glass-hover);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].liquid-glass-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid var(--win-accent);
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.22),
+    0 0 0 2px rgba(var(--win-accent-rgb), 0.16);
+  transition: transform var(--duration-fast) var(--ease-spring);
+}
+
+input[type="range"].liquid-glass-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+/* Browser Preview Wallpaper (ONLY used outside Tauri desktop runtime) */
+.preview-desktop-wallpaper-light {
+  background:
+    radial-gradient(ellipse 75% 60% at 18% 12%, rgba(125, 211, 252, 0.72) 0%, transparent 62%),
+    radial-gradient(ellipse 65% 55% at 84% 16%, rgba(196, 181, 253, 0.68) 0%, transparent 58%),
+    radial-gradient(ellipse 70% 60% at 52% 88%, rgba(251, 207, 232, 0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 55% 48% at 74% 62%, rgba(110, 231, 183, 0.42) 0%, transparent 56%),
+    linear-gradient(150deg, #dbeafe 0%, #e0e7ff 38%, #f0f9ff 68%, #ede9fe 100%);
+}
+
+.preview-desktop-wallpaper-dark {
+  background:
+    radial-gradient(ellipse 72% 58% at 22% 14%, rgba(56, 189, 248, 0.34) 0%, transparent 60%),
+    radial-gradient(ellipse 64% 55% at 82% 18%, rgba(139, 92, 246, 0.36) 0%, transparent 58%),
+    radial-gradient(ellipse 68% 58% at 50% 88%, rgba(16, 185, 129, 0.22) 0%, transparent 62%),
+    linear-gradient(155deg, #0b1120 0%, #111827 45%, #1e1b4b 100%);
 }

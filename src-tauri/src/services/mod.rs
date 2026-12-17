@@ -1,3 +1,8 @@
-//! Background polling, event dispatch, config persistence, and coding-agent monitoring services.
-//!
-//! Populated by the Rust backend worker.
+//! Background polling, event dispatch, config persistence, system/media telemetry,
+//! and coding-agent monitoring services.
+
+pub mod agents;
+pub mod apps;
+pub mod config;
+pub mod media;
+pub mod system;
