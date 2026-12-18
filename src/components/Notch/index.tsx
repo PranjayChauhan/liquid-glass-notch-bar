@@ -220,8 +220,8 @@ export function Notch({
               className="relative overflow-hidden will-change-transform"
               style={{
                 background: isDarkGlass
-                  ? "radial-gradient(120% 85% at 50% 0%, rgba(255, 255, 255, 0.065) 0%, rgba(13, 16, 24, 0.96) 56%, rgba(9, 11, 17, 0.98) 100%)"
-                  : "radial-gradient(120% 85% at 50% 0%, rgba(255, 255, 255, 0.99) 0%, rgba(244, 247, 253, 0.96) 62%, rgba(238, 243, 251, 0.98) 100%)",
+                  ? "radial-gradient(115% 75% at 50% 0%, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0) 56%), linear-gradient(180deg, rgba(16, 19, 28, 0.96) 0%, rgba(10, 12, 19, 0.98) 100%)"
+                  : "radial-gradient(115% 75% at 50% 0%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0) 58%), linear-gradient(180deg, rgba(246, 249, 254, 0.96) 0%, rgba(238, 243, 251, 0.98) 100%)",
                 border: isDarkGlass
                   ? "1px solid rgba(255, 255, 255, 0.13)"
                   : "1px solid rgba(255, 255, 255, 0.92)",

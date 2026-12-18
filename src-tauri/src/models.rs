@@ -151,6 +151,10 @@ pub struct CodingAgent {
     pub window_title: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub hwnd: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon_data_url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub launch_path: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]

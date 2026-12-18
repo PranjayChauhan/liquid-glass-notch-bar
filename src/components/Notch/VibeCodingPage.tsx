@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Bot, Sparkles, Terminal } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
 
 import { cn } from "../../lib/cn";
-import { ipc, type AgentStatus, type CodingAgent } from "../../types/ipc";
+import { ipc, type CodingAgent } from "../../types/ipc";
+import { AgentLogo } from "./AgentLogo";
 
 export interface VibeCodingPageProps {
   agents: CodingAgent[];
@@ -86,69 +87,9 @@ function getStatusPresentation(
   }
 }
 
-function AgentBrandBadge({
-  name,
-  status,
-  isDarkGlass,
-}: {
-  name: string;
-  status: AgentStatus;
-  isDarkGlass: boolean;
-}) {
-  const lower = name.toLowerCase();
-  const isLive = status === "working" || status === "needs_input";
-
-  if (lower.includes("antigravity")) {
-    return (
-      <div
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-white shadow-sm"
-        style={{
-          background: isLive
-            ? "linear-gradient(135deg, #6366f1 0%, #38bdf8 100%)"
-            : isDarkGlass
-              ? "linear-gradient(135deg, rgba(99,102,241,0.38) 0%, rgba(56,189,248,0.28) 100%)"
-              : "linear-gradient(135deg, rgba(99,102,241,0.85) 0%, rgba(56,189,248,0.85) 100%)",
-        }}
-      >
-        <Sparkles className="h-4 w-4" />
-      </div>
-    );
-  }
-
-  if (lower.includes("opencode") || lower.includes("terminal") || lower.includes("cli")) {
-    return (
-      <div
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-white shadow-sm"
-        style={{
-          background: isLive
-            ? "linear-gradient(135deg, #10b981 0%, #0d9488 100%)"
-            : isDarkGlass
-              ? "linear-gradient(135deg, rgba(16,185,129,0.34) 0%, rgba(15,23,42,0.72) 100%)"
-              : "linear-gradient(135deg, #334155 0%, #0f172a 100%)",
-        }}
-      >
-        <Terminal className="h-4 w-4" />
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className={cn(
-        "flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px]",
-        isDarkGlass
-          ? "bg-white/[0.08] text-white/85"
-          : "bg-slate-900/[0.07] text-slate-700",
-      )}
-    >
-      <Bot className="h-4 w-4" />
-    </div>
-  );
-}
-
 /**
  * Vibe Island-inspired live coding agent hub.
- * Zero developer IP/URL clutter; displays live auto-detected Antigravity & OpenCode sessions.
+ * Auto-discovers every installed coding agent on this laptop with real app/brand logos.
  */
 export function VibeCodingPage({ agents, isDarkGlass }: VibeCodingPageProps) {
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -170,9 +111,9 @@ export function VibeCodingPage({ agents, isDarkGlass }: VibeCodingPageProps) {
   }, [hasTickingAgent]);
 
   return (
-    <div className="flex h-[168px] w-full flex-col px-3.5 pt-1.5 pb-3">
+    <div className="flex h-[168px] w-full flex-col px-3.5 pt-1 pb-2">
       {/* Subtle live status header */}
-      <div className="mb-2 flex items-center justify-between px-1">
+      <div className="mb-1.5 flex items-center justify-between px-1">
         <div className="flex items-center gap-1.5">
           <span
             className="h-1.5 w-1.5 rounded-full"
@@ -187,18 +128,18 @@ export function VibeCodingPage({ agents, isDarkGlass }: VibeCodingPageProps) {
           />
           <span className="text-[11px] font-medium text-[var(--glass-text-muted)]">
             {activeCount > 0
-              ? `${activeCount} ${activeCount === 1 ? "agent" : "agents"} active`
-              : "Agents standing by"}
+              ? `${activeCount} active · ${agents.length} detected`
+              : `${agents.length} coding ${agents.length === 1 ? "agent" : "agents"} detected`}
           </span>
         </div>
         <span className="text-[10.5px] text-[var(--glass-text-muted)] opacity-65">
-          Click to focus
+          {agents.length > 2 ? "Scroll · Click to open" : "Click to open"}
         </span>
       </div>
 
       {/* Sculpted tonal agent cards */}
       <div
-        className="flex flex-1 flex-col gap-2 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex flex-1 flex-col gap-1.5 overflow-y-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         data-notch-scroll-vertical="true"
       >
         {agents.map((agent) => {
@@ -217,7 +158,7 @@ export function VibeCodingPage({ agents, isDarkGlass }: VibeCodingPageProps) {
               transition={{ type: "spring", stiffness: 520, damping: 34 }}
               onClick={() => void ipc.focusAgentWindow(agent.id, agent.hwnd)}
               className={cn(
-                "group relative flex w-full items-center gap-3 overflow-hidden rounded-[16px] px-3 py-2.5 text-left transition-colors cursor-pointer",
+                "group relative flex w-full shrink-0 items-center gap-2.5 overflow-hidden rounded-[14px] px-2.5 py-2 text-left transition-colors cursor-pointer",
                 isWorking
                   ? isDarkGlass
                     ? "bg-white/[0.095] hover:bg-white/[0.13]"
@@ -241,9 +182,9 @@ export function VibeCodingPage({ agents, isDarkGlass }: VibeCodingPageProps) {
                 />
               )}
 
-              <AgentBrandBadge
-                name={agent.name}
-                status={agent.status}
+              <AgentLogo
+                agent={agent}
+                size="md"
                 isDarkGlass={isDarkGlass}
               />
 

@@ -70,6 +70,8 @@ export interface CodingAgent {
   updatedAtMs: number;
   windowTitle?: string;
   hwnd?: number;
+  iconDataUrl?: string;
+  launchPath?: string;
 }
 
 export interface PinnedAppConfig {

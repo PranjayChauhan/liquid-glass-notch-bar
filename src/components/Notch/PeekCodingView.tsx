@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 
 import type { CodingAgent } from "../../types/ipc";
+import { AgentLogo } from "./AgentLogo";
 
 export interface PeekCodingViewProps {
   activeAgents: CodingAgent[];
@@ -27,22 +28,21 @@ export function PeekCodingView({ activeAgents }: PeekCodingViewProps) {
     : "var(--win-accent, var(--accent-hex, #0ea5e9))";
 
   return (
-    <div className="flex h-full w-full items-center justify-between gap-2.5 px-3.5 text-[var(--glass-text)]">
-      {/* Left: Pulsing live indicator + agent name(s) */}
-      <div className="flex min-w-0 items-center gap-2">
-        <span className="relative flex h-2.5 w-2.5 shrink-0 items-center justify-center">
-          <motion.span
-            aria-hidden="true"
-            className="absolute inline-flex h-full w-full rounded-full"
-            style={{ backgroundColor: dotColor }}
-            animate={{ scale: [1, 2.05, 1], opacity: [0.55, 0, 0.55] }}
-            transition={{ duration: 1.9, repeat: Infinity, ease: "easeOut" }}
-          />
-          <span
-            className="relative inline-flex h-2 w-2 rounded-full shadow-xs"
-            style={{ backgroundColor: dotColor }}
-          />
-        </span>
+    <div className="flex h-full w-full items-center justify-between gap-2 px-2.5 text-[var(--glass-text)]">
+      {/* Left: Real agent logo + live status dot + agent name(s) */}
+      <div className="flex min-w-0 items-center gap-1.5">
+        {primary && (
+          <div className="relative flex shrink-0 items-center justify-center">
+            <AgentLogo agent={primary} size="sm" />
+            <motion.span
+              aria-hidden="true"
+              className="absolute -right-0.5 -bottom-0.5 h-2 w-2 rounded-full ring-[1.5px] ring-black/60"
+              style={{ backgroundColor: dotColor }}
+              animate={{ scale: [1, 1.35, 1], opacity: [1, 0.72, 1] }}
+              transition={{ duration: 1.9, repeat: Infinity, ease: "easeInOut" }}
+            />
+          </div>
+        )}
 
         <span className="truncate text-[12px] font-semibold tracking-[-0.01em]">
           {label}
