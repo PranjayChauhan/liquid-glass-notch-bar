@@ -26,11 +26,11 @@ export const PILL_WIDTHS: Record<NotchBaseMode, number> = {
   "peek-coding": 244,
 };
 
-export const EXPANDED_CARD_WIDTH_PX = 408;
-export const EXPANDED_CARD_BASE_HEIGHT_PX = 228;
-export const EXPANDED_CARD_REPORTED_HEIGHT_PX = 256;
-export const EXPANDED_CARD_SUBPANEL_HEIGHT_PX = 368;
-export const EXPANDED_CARD_SUBPANEL_REPORTED_HEIGHT_PX = 396;
+export const EXPANDED_CARD_WIDTH_PX = 420;
+export const EXPANDED_CARD_BASE_HEIGHT_PX = 216;
+export const EXPANDED_CARD_REPORTED_HEIGHT_PX = 244;
+export const EXPANDED_CARD_SUBPANEL_HEIGHT_PX = 242;
+export const EXPANDED_CARD_SUBPANEL_REPORTED_HEIGHT_PX = 270;
 
 /**
  * Music is considered live/active only when there is an active media session

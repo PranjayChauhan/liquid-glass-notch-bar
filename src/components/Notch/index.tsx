@@ -217,11 +217,17 @@ export function Notch({
                 borderRadius: 24,
               }}
               transition={CAPSULE_SPRING}
-              className="liquid-glass-card relative overflow-hidden will-change-transform"
+              className="relative overflow-hidden will-change-transform"
               style={{
+                background: isDarkGlass
+                  ? "radial-gradient(120% 85% at 50% 0%, rgba(255, 255, 255, 0.065) 0%, rgba(13, 16, 24, 0.96) 56%, rgba(9, 11, 17, 0.98) 100%)"
+                  : "radial-gradient(120% 85% at 50% 0%, rgba(255, 255, 255, 0.99) 0%, rgba(244, 247, 253, 0.96) 62%, rgba(238, 243, 251, 0.98) 100%)",
+                border: isDarkGlass
+                  ? "1px solid rgba(255, 255, 255, 0.13)"
+                  : "1px solid rgba(255, 255, 255, 0.92)",
                 boxShadow: isDarkGlass
-                  ? "inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 18px 46px rgba(0, 0, 0, 0.52)"
-                  : "inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 18px 44px rgba(15, 23, 42, 0.16), 0 2px 10px rgba(15, 23, 42, 0.06)",
+                  ? "inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.65), 0 22px 52px -8px rgba(0, 0, 0, 0.68)"
+                  : "inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 0 0 0.5px rgba(15, 23, 42, 0.10), 0 20px 48px -8px rgba(15, 23, 42, 0.18)",
               }}
             >
               {/* Crisp top specular highlight rim on dropped card */}

@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Bell,
   Bluetooth,
-  ChevronUp,
   Mic,
   MicOff,
+  Settings2,
   Smile,
   Volume1,
   Volume2,
@@ -27,11 +27,10 @@ export interface QuickToolsPageProps {
 }
 
 /**
- * FluentFlyout-inspired spacious light-frosted bento grid for System & Quick Tools:
- * - Row 1: Wi-Fi tile + Bluetooth interactive toggle tile
- * - Row 2: Volume mute button + smooth accent range slider + live %
- * - Row 3: Mic mute, Battery detail pill (with % here!), Emoji picker trigger,
- *          Notification Center, and expandable chevron (^) for Background Tray & Settings
+ * Apple Control Center & NotchNook-inspired borderless tonal Quick Tools grid:
+ * - Row 1: Wi-Fi & Bluetooth sculpted pill tiles with circular accent icon wells
+ * - Row 2: Tactile Liquid Glass Capsule Volume Slider
+ * - Row 3: Mic Mute, Battery Status Pill, Emoji Picker, Notification Center, Settings
  */
 export function QuickToolsPage({
   system,
@@ -53,13 +52,13 @@ export function QuickToolsPage({
   const displayedVolume = system.volumeMuted ? 0 : localVolume;
   const accentHex = theme.accentHex || "#0078D4";
 
-  const tileBase = isDarkGlass
-    ? "border-white/10 bg-white/[0.06] hover:bg-white/[0.11] text-white"
-    : "border-white/80 bg-white/60 hover:bg-white/85 text-slate-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.88)]";
+  const tonalSurface = isDarkGlass
+    ? "bg-white/[0.06] hover:bg-white/[0.105] text-white"
+    : "bg-slate-900/[0.045] hover:bg-slate-900/[0.08] text-slate-800";
 
-  const tileActive = isDarkGlass
-    ? "border-white/20 bg-white/[0.14] text-white"
-    : "border-white/90 bg-white/88 text-slate-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_8px_rgba(15,23,42,0.06)]";
+  const tonalActive = isDarkGlass
+    ? "bg-white/[0.10] hover:bg-white/[0.14] text-white"
+    : "bg-white/90 hover:bg-white text-slate-900 shadow-[0_2px_10px_rgba(15,23,42,0.06)]";
 
   const handleVolumeChange = useCallback((value: number) => {
     const clamped = Math.max(0, Math.min(100, Math.round(value)));
@@ -80,30 +79,29 @@ export function QuickToolsPage({
   );
 
   return (
-    <div className="flex h-[166px] w-full flex-col justify-between gap-2 px-3.5 py-2">
-      {/* Row 1: Wi-Fi & Bluetooth Bento Tiles */}
+    <div className="flex h-[168px] w-full flex-col justify-between gap-2 px-3.5 pt-1.5 pb-3">
+      {/* Row 1: Connectivity Tiles (borderless tonal pills) */}
       <div className="grid grid-cols-2 gap-2">
-        {/* Wi-Fi Tile */}
         <motion.button
           type="button"
           whileTap={{ scale: 0.97 }}
           transition={{ type: "spring", stiffness: 520, damping: 34 }}
           onClick={() => void ipc.openWifiSettings()}
           className={cn(
-            "flex items-center gap-2.5 rounded-2xl border px-3 py-2 text-left transition-colors cursor-pointer",
-            system.wifiConnected ? tileActive : tileBase,
+            "flex items-center gap-2.5 rounded-[16px] px-3 py-2 text-left transition-colors cursor-pointer",
+            system.wifiConnected ? tonalActive : tonalSurface,
           )}
           title="Open Wi-Fi settings"
         >
           <span
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl transition-colors"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors"
             style={{
               backgroundColor: system.wifiConnected
-                ? `color-mix(in srgb, ${accentHex} 18%, transparent)`
+                ? accentHex
                 : isDarkGlass
-                  ? "rgba(255,255,255,0.08)"
-                  : "rgba(15,23,42,0.06)",
-              color: system.wifiConnected ? accentHex : undefined,
+                  ? "rgba(255,255,255,0.09)"
+                  : "rgba(15,23,42,0.08)",
+              color: system.wifiConnected ? "#ffffff" : undefined,
             }}
           >
             <WifiBarsIcon
@@ -113,9 +111,7 @@ export function QuickToolsPage({
             />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="text-[11.5px] font-semibold leading-tight">
-              Wi-Fi
-            </div>
+            <div className="text-[12px] font-semibold leading-tight">Wi-Fi</div>
             <div className="truncate text-[10.5px] text-[var(--glass-text-muted)]">
               {system.wifiConnected
                 ? system.wifiSsid || "Connected"
@@ -124,34 +120,33 @@ export function QuickToolsPage({
           </div>
         </motion.button>
 
-        {/* Bluetooth Tile */}
         <motion.button
           type="button"
           whileTap={{ scale: 0.97 }}
           transition={{ type: "spring", stiffness: 520, damping: 34 }}
           onClick={() => void ipc.toggleBluetooth()}
           className={cn(
-            "flex items-center gap-2.5 rounded-2xl border px-3 py-2 text-left transition-colors cursor-pointer",
-            system.bluetoothEnabled ? tileActive : tileBase,
+            "flex items-center gap-2.5 rounded-[16px] px-3 py-2 text-left transition-colors cursor-pointer",
+            system.bluetoothEnabled ? tonalActive : tonalSurface,
           )}
           aria-pressed={system.bluetoothEnabled}
           title="Toggle Bluetooth"
         >
           <span
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl transition-colors"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors"
             style={{
               backgroundColor: system.bluetoothEnabled
-                ? `color-mix(in srgb, ${accentHex} 18%, transparent)`
+                ? accentHex
                 : isDarkGlass
-                  ? "rgba(255,255,255,0.08)"
-                  : "rgba(15,23,42,0.06)",
-              color: system.bluetoothEnabled ? accentHex : undefined,
+                  ? "rgba(255,255,255,0.09)"
+                  : "rgba(15,23,42,0.08)",
+              color: system.bluetoothEnabled ? "#ffffff" : undefined,
             }}
           >
             <Bluetooth className="h-[15px] w-[15px]" />
           </span>
           <div className="min-w-0 flex-1">
-            <div className="text-[11.5px] font-semibold leading-tight">
+            <div className="text-[12px] font-semibold leading-tight">
               Bluetooth
             </div>
             <div className="truncate text-[10.5px] text-[var(--glass-text-muted)]">
@@ -161,7 +156,7 @@ export function QuickToolsPage({
         </motion.button>
       </div>
 
-      {/* Row 2: Tactile Liquid Glass Capsule Volume Slider (Apple Control Center aesthetic) */}
+      {/* Row 2: Apple Control Center Liquid Glass Capsule Volume Bar */}
       <div
         ref={capsuleRef}
         role="slider"
@@ -193,13 +188,12 @@ export function QuickToolsPage({
         onPointerUp={() => setIsDraggingVolume(false)}
         onPointerCancel={() => setIsDraggingVolume(false)}
         className={cn(
-          "relative flex h-[38px] items-center justify-between overflow-hidden rounded-[14px] border px-2.5 select-none cursor-ew-resize",
+          "relative flex h-[40px] items-center justify-between overflow-hidden rounded-[14px] px-2.5 select-none cursor-ew-resize",
           isDarkGlass
-            ? "border-white/12 bg-white/[0.07]"
-            : "border-white/85 bg-white/62 shadow-[inset_0_1px_0_rgba(255,255,255,0.90)]",
+            ? "bg-white/[0.065]"
+            : "bg-slate-900/[0.055]",
         )}
       >
-        {/* Liquid Glass Fill */}
         <motion.div
           aria-hidden="true"
           animate={{ width: `${displayedVolume}%` }}
@@ -212,15 +206,11 @@ export function QuickToolsPage({
           style={{
             background: system.volumeMuted
               ? isDarkGlass
-                ? "rgba(148, 163, 184, 0.22)"
-                : "rgba(148, 163, 184, 0.26)"
+                ? "rgba(148, 163, 184, 0.20)"
+                : "rgba(148, 163, 184, 0.25)"
               : isDarkGlass
-                ? `linear-gradient(90deg, color-mix(in srgb, ${accentHex} 45%, rgba(255,255,255,0.08)) 0%, color-mix(in srgb, ${accentHex} 64%, rgba(255,255,255,0.16)) 100%)`
-                : `linear-gradient(90deg, color-mix(in srgb, ${accentHex} 24%, rgba(255,255,255,0.65)) 0%, color-mix(in srgb, ${accentHex} 38%, rgba(255,255,255,0.75)) 100%)`,
-            boxShadow:
-              displayedVolume > 2 && !system.volumeMuted
-                ? `inset -1px 0 0 rgba(255,255,255,0.45), inset 0 1px 0 rgba(255,255,255,0.35)`
-                : undefined,
+                ? `linear-gradient(90deg, color-mix(in srgb, ${accentHex} 52%, rgba(255,255,255,0.06)) 0%, color-mix(in srgb, ${accentHex} 78%, rgba(255,255,255,0.16)) 100%)`
+                : `linear-gradient(90deg, color-mix(in srgb, ${accentHex} 28%, rgba(255,255,255,0.65)) 0%, color-mix(in srgb, ${accentHex} 46%, rgba(255,255,255,0.75)) 100%)`,
           }}
         />
 
@@ -235,7 +225,7 @@ export function QuickToolsPage({
               ? "bg-rose-500/20 text-rose-500"
               : isDarkGlass
                 ? "text-white/95 hover:bg-white/12"
-                : "text-slate-800 hover:bg-slate-900/[0.06]",
+                : "text-slate-800 hover:bg-slate-900/[0.07]",
           )}
         >
           {system.volumeMuted || displayedVolume === 0 ? (
@@ -252,9 +242,8 @@ export function QuickToolsPage({
         </span>
       </div>
 
-      {/* Row 3: Quick Actions Row */}
-      <div className="flex items-center justify-between gap-1.5">
-        {/* Mic Mute Toggle */}
+      {/* Row 3: Sculpted Quick Action Dock */}
+      <div className="flex items-center justify-between gap-2">
         <motion.button
           type="button"
           whileTap={{ scale: 0.92 }}
@@ -263,10 +252,10 @@ export function QuickToolsPage({
           aria-label={system.micMuted ? "Unmute microphone" : "Mute microphone"}
           title={system.micMuted ? "Microphone Muted" : "Microphone Live"}
           className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer",
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] transition-colors cursor-pointer",
             system.micMuted
-              ? "border-rose-400/40 bg-rose-500/15 text-rose-600 dark:text-rose-400"
-              : tileBase,
+              ? "bg-rose-500/18 text-rose-400"
+              : tonalSurface,
           )}
         >
           {system.micMuted ? (
@@ -276,13 +265,12 @@ export function QuickToolsPage({
           )}
         </motion.button>
 
-        {/* Battery Detail Pill (shows percentage here inside Quick Tools!) */}
         <div
           className={cn(
-            "flex h-9 flex-1 items-center justify-center gap-2 rounded-xl border px-2.5",
+            "flex h-9 flex-1 items-center justify-center gap-2 rounded-[12px] px-2.5",
             isDarkGlass
-              ? "border-white/10 bg-white/[0.06] text-white"
-              : "border-white/80 bg-white/60 text-slate-800 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]",
+              ? "bg-white/[0.06] text-white"
+              : "bg-slate-900/[0.045] text-slate-800",
           )}
           title={
             system.batteryPresent
@@ -294,17 +282,16 @@ export function QuickToolsPage({
             percent={system.batteryPresent ? system.batteryPercent : 100}
             charging={system.batteryPresent ? system.batteryCharging : true}
           />
-          <span className="text-[11.5px] font-semibold tabular-nums">
+          <span className="text-[12px] font-semibold tabular-nums">
             {system.batteryPresent ? `${system.batteryPercent}%` : "AC"}
           </span>
           {system.batteryPresent && system.batteryCharging && (
-            <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="text-[10.5px] font-medium text-emerald-500">
               Charging
             </span>
           )}
         </div>
 
-        {/* Emoji Picker Button (Frimousse) */}
         <motion.button
           type="button"
           whileTap={{ scale: 0.92 }}
@@ -315,22 +302,13 @@ export function QuickToolsPage({
           aria-label="Emoji picker"
           title="Emoji Picker"
           className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer",
-            subPanel === "emoji" ? tileActive : tileBase,
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] transition-colors cursor-pointer",
+            subPanel === "emoji" ? tonalActive : tonalSurface,
           )}
-          style={
-            subPanel === "emoji"
-              ? {
-                  borderColor: `color-mix(in srgb, ${accentHex} 50%, transparent)`,
-                  color: accentHex,
-                }
-              : undefined
-          }
         >
           <Smile className="h-[16px] w-[16px]" />
         </motion.button>
 
-        {/* Notification Center Button */}
         <motion.button
           type="button"
           whileTap={{ scale: 0.92 }}
@@ -338,14 +316,13 @@ export function QuickToolsPage({
           aria-label="Open Notification Center"
           title="Notification Center"
           className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer",
-            tileBase,
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] transition-colors cursor-pointer",
+            tonalSurface,
           )}
         >
           <Bell className="h-[15px] w-[15px]" />
         </motion.button>
 
-        {/* Expandable Chevron (^) for Background Tray & Settings */}
         <motion.button
           type="button"
           whileTap={{ scale: 0.92 }}
@@ -353,28 +330,14 @@ export function QuickToolsPage({
             onToggleSubPanel(subPanel === "settings" ? "none" : "settings")
           }
           aria-expanded={subPanel === "settings"}
-          aria-label="Background tray and settings"
-          title="Background Tray & Settings"
+          aria-label="Settings and system tray"
+          title="Settings & Tray"
           className={cn(
-            "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors cursor-pointer",
-            subPanel === "settings" ? tileActive : tileBase,
+            "flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] transition-colors cursor-pointer",
+            subPanel === "settings" ? tonalActive : tonalSurface,
           )}
-          style={
-            subPanel === "settings"
-              ? {
-                  borderColor: `color-mix(in srgb, ${accentHex} 50%, transparent)`,
-                  color: accentHex,
-                }
-              : undefined
-          }
         >
-          <motion.span
-            animate={{ rotate: subPanel === "settings" ? 180 : 0 }}
-            transition={{ type: "spring", stiffness: 480, damping: 32 }}
-            className="inline-flex items-center justify-center"
-          >
-            <ChevronUp className="h-[16px] w-[16px]" />
-          </motion.span>
+          <Settings2 className="h-[15px] w-[15px]" />
         </motion.button>
       </div>
     </div>

@@ -1,12 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-  ArrowUpRight,
-  Bot,
-  Check,
-  Copy,
-  Sparkles,
-  Terminal,
-} from "lucide-react";
+import { ArrowUpRight, Bot, Sparkles, Terminal } from "lucide-react";
 import { motion } from "motion/react";
 
 import { cn } from "../../lib/cn";
@@ -16,8 +9,6 @@ export interface VibeCodingPageProps {
   agents: CodingAgent[];
   isDarkGlass: boolean;
 }
-
-const HOOK_ENDPOINT_URL = "http://127.0.0.1:47821/agent-status";
 
 function formatElapsed(startedAtMs: number | undefined, nowMs: number): string {
   if (!startedAtMs) return "00:00";
@@ -32,28 +23,31 @@ function formatElapsed(startedAtMs: number | undefined, nowMs: number): string {
   return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
 }
 
-function getStatusPresentation(status: AgentStatus, isDarkGlass: boolean) {
-  switch (status) {
+function getStatusPresentation(
+  agent: CodingAgent,
+  isDarkGlass: boolean,
+) {
+  const isOpen = agent.hwnd !== undefined;
+
+  switch (agent.status) {
     case "working":
       return {
         label: "Working",
-        dotColor: "var(--win-accent, var(--accent-hex, #0ea5e9))",
+        dotColor: "var(--win-accent, #38bdf8)",
         pulse: true,
         pillBg: isDarkGlass
           ? "rgba(56, 189, 248, 0.16)"
-          : "rgba(var(--win-accent-rgb, var(--accent-rgb, 14, 165, 233)), 0.14)",
+          : "rgba(var(--win-accent-rgb, 14, 165, 233), 0.14)",
         pillText: isDarkGlass
           ? "#7dd3fc"
-          : "var(--win-accent, var(--accent-hex, #0369a1))",
+          : "var(--win-accent, #0284c7)",
       };
     case "needs_input":
       return {
         label: "Needs Input",
         dotColor: "#f59e0b",
         pulse: true,
-        pillBg: isDarkGlass
-          ? "rgba(245, 158, 11, 0.18)"
-          : "rgba(245, 158, 11, 0.16)",
+        pillBg: "rgba(245, 158, 11, 0.16)",
         pillText: isDarkGlass ? "#fcd34d" : "#b45309",
       };
     case "done":
@@ -61,38 +55,107 @@ function getStatusPresentation(status: AgentStatus, isDarkGlass: boolean) {
         label: "Done",
         dotColor: "#10b981",
         pulse: false,
-        pillBg: isDarkGlass
-          ? "rgba(16, 185, 129, 0.18)"
-          : "rgba(16, 185, 129, 0.15)",
+        pillBg: "rgba(16, 185, 129, 0.16)",
         pillText: isDarkGlass ? "#6ee7b7" : "#047857",
       };
     case "idle":
     default:
-      return {
-        label: "Idle",
-        dotColor: isDarkGlass ? "rgba(248, 250, 252, 0.35)" : "rgba(15, 23, 42, 0.32)",
-        pulse: false,
-        pillBg: isDarkGlass ? "rgba(255, 255, 255, 0.08)" : "rgba(15, 23, 42, 0.06)",
-        pillText: isDarkGlass ? "rgba(248, 250, 252, 0.65)" : "rgba(15, 23, 42, 0.58)",
-      };
+      return isOpen
+        ? {
+            label: "Open",
+            dotColor: isDarkGlass ? "#a78bfa" : "#6366f1",
+            pulse: false,
+            pillBg: isDarkGlass
+              ? "rgba(167, 139, 250, 0.14)"
+              : "rgba(99, 102, 241, 0.12)",
+            pillText: isDarkGlass ? "#c4b5fd" : "#4f46e5",
+          }
+        : {
+            label: "Idle",
+            dotColor: isDarkGlass
+              ? "rgba(248, 250, 252, 0.30)"
+              : "rgba(15, 23, 42, 0.28)",
+            pulse: false,
+            pillBg: isDarkGlass
+              ? "rgba(255, 255, 255, 0.06)"
+              : "rgba(15, 23, 42, 0.055)",
+            pillText: isDarkGlass
+              ? "rgba(248, 250, 252, 0.52)"
+              : "rgba(15, 23, 42, 0.50)",
+          };
   }
 }
 
-function AgentGlyph({ name }: { name: string }) {
+function AgentBrandBadge({
+  name,
+  status,
+  isDarkGlass,
+}: {
+  name: string;
+  status: AgentStatus;
+  isDarkGlass: boolean;
+}) {
   const lower = name.toLowerCase();
+  const isLive = status === "working" || status === "needs_input";
+
   if (lower.includes("antigravity")) {
-    return <Sparkles className="h-3.5 w-3.5" />;
+    return (
+      <div
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-white shadow-sm"
+        style={{
+          background: isLive
+            ? "linear-gradient(135deg, #6366f1 0%, #38bdf8 100%)"
+            : isDarkGlass
+              ? "linear-gradient(135deg, rgba(99,102,241,0.38) 0%, rgba(56,189,248,0.28) 100%)"
+              : "linear-gradient(135deg, rgba(99,102,241,0.85) 0%, rgba(56,189,248,0.85) 100%)",
+        }}
+      >
+        <Sparkles className="h-4 w-4" />
+      </div>
+    );
   }
+
   if (lower.includes("opencode") || lower.includes("terminal") || lower.includes("cli")) {
-    return <Terminal className="h-3.5 w-3.5" />;
+    return (
+      <div
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] text-white shadow-sm"
+        style={{
+          background: isLive
+            ? "linear-gradient(135deg, #10b981 0%, #0d9488 100%)"
+            : isDarkGlass
+              ? "linear-gradient(135deg, rgba(16,185,129,0.34) 0%, rgba(15,23,42,0.72) 100%)"
+              : "linear-gradient(135deg, #334155 0%, #0f172a 100%)",
+        }}
+      >
+        <Terminal className="h-4 w-4" />
+      </div>
+    );
   }
-  return <Bot className="h-3.5 w-3.5" />;
+
+  return (
+    <div
+      className={cn(
+        "flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px]",
+        isDarkGlass
+          ? "bg-white/[0.08] text-white/85"
+          : "bg-slate-900/[0.07] text-slate-700",
+      )}
+    >
+      <Bot className="h-4 w-4" />
+    </div>
+  );
 }
 
+/**
+ * Vibe Island-inspired live coding agent hub.
+ * Zero developer IP/URL clutter; displays live auto-detected Antigravity & OpenCode sessions.
+ */
 export function VibeCodingPage({ agents, isDarkGlass }: VibeCodingPageProps) {
   const [nowMs, setNowMs] = useState(() => Date.now());
-  const [copiedHook, setCopiedHook] = useState(false);
 
+  const activeCount = agents.filter(
+    (a) => a.status === "working" || a.status === "needs_input",
+  ).length;
   const hasTickingAgent = agents.some(
     (a) =>
       (a.status === "working" || a.status === "needs_input") &&
@@ -106,155 +169,136 @@ export function VibeCodingPage({ agents, isDarkGlass }: VibeCodingPageProps) {
     return () => window.clearInterval(id);
   }, [hasTickingAgent]);
 
-  const handleCopyHook = async () => {
-    try {
-      await navigator.clipboard.writeText(HOOK_ENDPOINT_URL);
-      setCopiedHook(true);
-      window.setTimeout(() => setCopiedHook(false), 1600);
-    } catch {
-      // Fallback if clipboard API is unavailable
-    }
-  };
-
   return (
-    <div className="flex h-[166px] w-full flex-col justify-between px-3.5 py-2">
-      {/* Stacked glass mini-cards */}
-      <div
-        className="flex flex-1 flex-col gap-1.5 overflow-y-auto pr-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        data-notch-scroll-vertical="true"
-      >
-        {agents.length === 0 ? (
-          <div className="flex flex-1 flex-col items-center justify-center text-center">
-            <p className="text-[12.5px] font-medium text-[var(--glass-text)]">
-              No coding agents connected
-            </p>
-            <p className="mt-0.5 text-[11px] text-[var(--glass-text-muted)]">
-              Open Antigravity or OpenCode to track live progress here.
-            </p>
-          </div>
-        ) : (
-          agents.map((agent) => {
-            const statusStyle = getStatusPresentation(agent.status, isDarkGlass);
-            const showTimer =
-              (agent.status === "working" || agent.status === "needs_input") &&
-              agent.startedAtMs !== undefined;
-
-            return (
-              <motion.button
-                key={agent.id}
-                type="button"
-                whileHover={{ y: -0.5 }}
-                whileTap={{ scale: 0.985 }}
-                transition={{ type: "spring", stiffness: 520, damping: 34 }}
-                onClick={() => void ipc.focusAgentWindow(agent.id, agent.hwnd)}
-                className={cn(
-                  "group flex w-full items-center gap-2.5 rounded-2xl border px-2.5 py-2 text-left transition-colors cursor-pointer",
-                  isDarkGlass
-                    ? "border-white/10 bg-white/[0.06] hover:bg-white/[0.11]"
-                    : "border-white/80 bg-white/60 hover:bg-white/85 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]",
-                )}
-              >
-                {/* Agent icon badge */}
-                <div
-                  className={cn(
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border",
-                    isDarkGlass
-                      ? "border-white/12 bg-white/10 text-white/90"
-                      : "border-white/90 bg-white/85 text-slate-700 shadow-xs",
-                  )}
-                >
-                  <AgentGlyph name={agent.name} />
-                </div>
-
-                {/* Middle: Name + state pill + short task summary */}
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate text-[12.5px] font-semibold leading-tight text-[var(--glass-text)]">
-                      {agent.name}
-                    </span>
-
-                    <span
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-[2px] text-[10px] font-semibold leading-none"
-                      style={{
-                        backgroundColor: statusStyle.pillBg,
-                        color: statusStyle.pillText,
-                      }}
-                    >
-                      <span className="relative flex h-1.5 w-1.5 items-center justify-center">
-                        {statusStyle.pulse && (
-                          <motion.span
-                            aria-hidden="true"
-                            className="absolute inline-flex h-full w-full rounded-full"
-                            style={{ backgroundColor: statusStyle.dotColor }}
-                            animate={{ scale: [1, 2.2, 1], opacity: [0.6, 0, 0.6] }}
-                            transition={{
-                              duration: 1.8,
-                              repeat: Infinity,
-                              ease: "easeOut",
-                            }}
-                          />
-                        )}
-                        <span
-                          className="relative inline-flex h-1.5 w-1.5 rounded-full"
-                          style={{ backgroundColor: statusStyle.dotColor }}
-                        />
-                      </span>
-                      {statusStyle.label}
-                    </span>
-                  </div>
-
-                  <p className="mt-0.5 truncate text-[11px] text-[var(--glass-text-muted)]">
-                    {agent.taskSummary || agent.windowTitle || "Ready"}
-                  </p>
-                </div>
-
-                {/* Right: Live elapsed timer + focus jump arrow */}
-                <div className="flex shrink-0 flex-col items-end justify-center gap-0.5">
-                  {showTimer ? (
-                    <span className="font-mono text-[11px] font-medium tabular-nums text-[var(--glass-text-muted)]">
-                      {formatElapsed(agent.startedAtMs, nowMs)}
-                    </span>
-                  ) : (
-                    <span className="text-[10px] text-[var(--glass-text-muted)] opacity-60">
-                      Jump
-                    </span>
-                  )}
-                  <ArrowUpRight className="h-3.5 w-3.5 text-[var(--glass-text-muted)] opacity-50 transition-all group-hover:translate-x-[1px] group-hover:-translate-y-[1px] group-hover:opacity-100" />
-                </div>
-              </motion.button>
-            );
-          })
-        )}
+    <div className="flex h-[168px] w-full flex-col px-3.5 pt-1.5 pb-3">
+      {/* Subtle live status header */}
+      <div className="mb-2 flex items-center justify-between px-1">
+        <div className="flex items-center gap-1.5">
+          <span
+            className="h-1.5 w-1.5 rounded-full"
+            style={{
+              backgroundColor:
+                activeCount > 0
+                  ? "var(--win-accent, #38bdf8)"
+                  : isDarkGlass
+                    ? "rgba(255,255,255,0.28)"
+                    : "rgba(15,23,42,0.25)",
+            }}
+          />
+          <span className="text-[11px] font-medium text-[var(--glass-text-muted)]">
+            {activeCount > 0
+              ? `${activeCount} ${activeCount === 1 ? "agent" : "agents"} active`
+              : "Agents standing by"}
+          </span>
+        </div>
+        <span className="text-[10.5px] text-[var(--glass-text-muted)] opacity-65">
+          Click to focus
+        </span>
       </div>
 
-      {/* Subtle footer to copy local hook endpoint */}
-      <div className="mt-1.5 flex items-center justify-between px-1">
-        <span className="truncate font-mono text-[10px] text-[var(--glass-text-muted)] opacity-75">
-          {HOOK_ENDPOINT_URL}
-        </span>
-        <button
-          type="button"
-          onClick={() => void handleCopyHook()}
-          className={cn(
-            "inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium transition-colors cursor-pointer",
-            isDarkGlass
-              ? "text-white/75 hover:bg-white/10 hover:text-white"
-              : "text-slate-600 hover:bg-slate-900/[0.06] hover:text-slate-900",
-          )}
-          title="Copy local agent hook endpoint"
-        >
-          {copiedHook ? (
-            <>
-              <Check className="h-3 w-3 text-emerald-500" />
-              <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
-            </>
-          ) : (
-            <>
-              <Copy className="h-3 w-3" />
-              <span>Copy hook</span>
-            </>
-          )}
-        </button>
+      {/* Sculpted tonal agent cards */}
+      <div
+        className="flex flex-1 flex-col gap-2 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        data-notch-scroll-vertical="true"
+      >
+        {agents.map((agent) => {
+          const statusStyle = getStatusPresentation(agent, isDarkGlass);
+          const isWorking = agent.status === "working";
+          const showTimer =
+            (agent.status === "working" || agent.status === "needs_input") &&
+            agent.startedAtMs !== undefined;
+
+          return (
+            <motion.button
+              key={agent.id}
+              type="button"
+              whileHover={{ y: -0.5 }}
+              whileTap={{ scale: 0.985 }}
+              transition={{ type: "spring", stiffness: 520, damping: 34 }}
+              onClick={() => void ipc.focusAgentWindow(agent.id, agent.hwnd)}
+              className={cn(
+                "group relative flex w-full items-center gap-3 overflow-hidden rounded-[16px] px-3 py-2.5 text-left transition-colors cursor-pointer",
+                isWorking
+                  ? isDarkGlass
+                    ? "bg-white/[0.095] hover:bg-white/[0.13]"
+                    : "bg-white/90 hover:bg-white shadow-[0_2px_10px_rgba(15,23,42,0.06)]"
+                  : isDarkGlass
+                    ? "bg-white/[0.05] hover:bg-white/[0.085]"
+                    : "bg-slate-900/[0.04] hover:bg-slate-900/[0.07]",
+              )}
+            >
+              {/* Soft animated activity shimmer bar along the bottom when working */}
+              {isWorking && (
+                <motion.span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-2/5 rounded-full"
+                  style={{
+                    background:
+                      "linear-gradient(90deg, transparent, var(--win-accent, #38bdf8), transparent)",
+                  }}
+                  animate={{ x: ["-100%", "340%"] }}
+                  transition={{ duration: 2.1, repeat: Infinity, ease: "easeInOut" }}
+                />
+              )}
+
+              <AgentBrandBadge
+                name={agent.name}
+                status={agent.status}
+                isDarkGlass={isDarkGlass}
+              />
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="truncate text-[13px] font-semibold leading-tight text-[var(--glass-text)]">
+                    {agent.name}
+                  </span>
+
+                  <span
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-[2.5px] text-[10px] font-semibold leading-none"
+                    style={{
+                      backgroundColor: statusStyle.pillBg,
+                      color: statusStyle.pillText,
+                    }}
+                  >
+                    <span className="relative flex h-1.5 w-1.5 items-center justify-center">
+                      {statusStyle.pulse && (
+                        <motion.span
+                          aria-hidden="true"
+                          className="absolute inline-flex h-full w-full rounded-full"
+                          style={{ backgroundColor: statusStyle.dotColor }}
+                          animate={{ scale: [1, 2.2, 1], opacity: [0.65, 0, 0.65] }}
+                          transition={{
+                            duration: 1.8,
+                            repeat: Infinity,
+                            ease: "easeOut",
+                          }}
+                        />
+                      )}
+                      <span
+                        className="relative inline-flex h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: statusStyle.dotColor }}
+                      />
+                    </span>
+                    {statusStyle.label}
+                  </span>
+                </div>
+
+                <p className="mt-0.5 truncate text-[11.5px] text-[var(--glass-text-muted)]">
+                  {agent.taskSummary || agent.windowTitle || "Not running"}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 flex-col items-end justify-center gap-1">
+                {showTimer && (
+                  <span className="font-mono text-[11px] font-medium tabular-nums text-[var(--glass-text-secondary)]">
+                    {formatElapsed(agent.startedAtMs, nowMs)}
+                  </span>
+                )}
+                <ArrowUpRight className="h-3.5 w-3.5 text-[var(--glass-text-muted)] opacity-45 transition-all group-hover:translate-x-[1px] group-hover:-translate-y-[1px] group-hover:opacity-100" />
+              </div>
+            </motion.button>
+          );
+        })}
       </div>
     </div>
   );

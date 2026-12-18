@@ -11,21 +11,26 @@ export interface MusicPageProps {
   isDarkGlass: boolean;
 }
 
+/**
+ * boring.notch & Alcove-inspired expanded Music card:
+ * Soft dominant-color ambient wash, 76px squircle artwork, crisp typography,
+ * and borderless floating transport controls.
+ */
 export function MusicPage({ media, theme, isDarkGlass }: MusicPageProps) {
   const accentColor = media.dominantColorHex || theme.accentHex || "#38bdf8";
 
   if (!media.hasSession) {
     return (
-      <div className="flex h-[166px] w-full flex-col items-center justify-center gap-2.5 px-4 text-center">
+      <div className="flex h-[168px] w-full flex-col items-center justify-center gap-2.5 px-5 text-center">
         <div
           className={cn(
-            "flex h-12 w-12 items-center justify-center rounded-2xl border",
+            "flex h-11 w-11 items-center justify-center rounded-2xl",
             isDarkGlass
-              ? "border-white/10 bg-white/6 text-white/50"
-              : "border-white/70 bg-white/55 text-slate-500 shadow-xs",
+              ? "bg-white/[0.06] text-white/45"
+              : "bg-slate-900/[0.05] text-slate-400",
           )}
         >
-          <Disc3 className="h-6 w-6 opacity-75" />
+          <Disc3 className="h-5 w-5" />
         </div>
         <div className="space-y-0.5">
           <p className="text-[13px] font-semibold text-[var(--glass-text)]">
@@ -40,10 +45,10 @@ export function MusicPage({ media, theme, isDarkGlass }: MusicPageProps) {
           whileTap={{ scale: 0.94 }}
           onClick={() => void ipc.mediaPlayPause()}
           className={cn(
-            "mt-0.5 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11.5px] font-medium transition-colors cursor-pointer",
+            "mt-0.5 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11.5px] font-medium transition-colors cursor-pointer",
             isDarkGlass
-              ? "border-white/12 bg-white/10 text-white hover:bg-white/16"
-              : "border-white/80 bg-white/75 text-slate-800 hover:bg-white/95 shadow-xs",
+              ? "bg-white/[0.09] text-white hover:bg-white/[0.15]"
+              : "bg-slate-900/[0.06] text-slate-800 hover:bg-slate-900/[0.11]",
           )}
         >
           <Play className="h-3 w-3 fill-current" />
@@ -54,38 +59,32 @@ export function MusicPage({ media, theme, isDarkGlass }: MusicPageProps) {
   }
 
   return (
-    <div className="flex h-[166px] w-full flex-col justify-between px-4 py-2.5">
-      {/* Top section: Album cover + metadata + equalizer */}
-      <div className="flex items-center gap-3.5">
-        <div className="relative h-[74px] w-[74px] shrink-0">
-          {/* Dominant-color breathing aura */}
-          <motion.div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-2 rounded-[22px] blur-lg"
-            style={{ backgroundColor: accentColor }}
-            animate={
-              media.playing
-                ? { opacity: [0.22, 0.44, 0.22], scale: [0.95, 1.05, 0.95] }
-                : { opacity: 0.14, scale: 0.96 }
-            }
-            transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
-          />
+    <div className="relative flex h-[168px] w-full flex-col justify-between overflow-hidden px-4 pt-2 pb-3.5">
+      {/* Subtle album-art dominant color wash */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-10 -left-8 h-44 w-56 rounded-full opacity-20 blur-3xl"
+        style={{ backgroundColor: accentColor }}
+      />
 
+      {/* Top row: Artwork + track info + equalizer */}
+      <div className="relative flex items-center gap-3.5">
+        <div className="relative h-[74px] w-[74px] shrink-0">
           {media.albumArtDataUrl ? (
             <img
               src={media.albumArtDataUrl}
               alt={media.title || "Album art"}
-              className="relative h-[74px] w-[74px] rounded-[18px] object-cover ring-1 ring-white/55 shadow-md"
+              className="h-[74px] w-[74px] rounded-[16px] object-cover ring-1 ring-white/25 shadow-[0_8px_22px_rgba(0,0,0,0.28)]"
               draggable={false}
             />
           ) : (
             <div
-              className="relative flex h-[74px] w-[74px] items-center justify-center rounded-[18px] ring-1 ring-white/50 shadow-md"
+              className="flex h-[74px] w-[74px] items-center justify-center rounded-[16px] ring-1 ring-white/25 shadow-[0_8px_22px_rgba(0,0,0,0.24)]"
               style={{
-                background: `linear-gradient(135deg, ${accentColor}ee 0%, ${accentColor}88 52%, rgba(15, 23, 42, 0.82) 100%)`,
+                background: `linear-gradient(135deg, ${accentColor}ee 0%, ${accentColor}88 55%, rgba(15, 23, 42, 0.85) 100%)`,
               }}
             >
-              <Music2 className="h-7 w-7 text-white/95 drop-shadow-sm" />
+              <Music2 className="h-7 w-7 text-white/95" />
             </div>
           )}
         </div>
@@ -95,10 +94,10 @@ export function MusicPage({ media, theme, isDarkGlass }: MusicPageProps) {
             {media.sourceApp ? (
               <span
                 className={cn(
-                  "inline-flex items-center rounded-full border px-2 py-[2px] text-[10px] font-medium tracking-[0.02em]",
+                  "inline-flex items-center rounded-full px-2 py-[2px] text-[10px] font-medium tracking-[0.01em]",
                   isDarkGlass
-                    ? "border-white/10 bg-white/8 text-white/75"
-                    : "border-white/80 bg-white/65 text-slate-600",
+                    ? "bg-white/[0.08] text-white/70"
+                    : "bg-slate-900/[0.06] text-slate-600",
                 )}
               >
                 {media.sourceApp}
@@ -113,7 +112,7 @@ export function MusicPage({ media, theme, isDarkGlass }: MusicPageProps) {
             />
           </div>
 
-          <h3 className="truncate text-[14px] font-semibold leading-snug tracking-[-0.015em] text-[var(--glass-text)]">
+          <h3 className="truncate text-[14.5px] font-semibold leading-snug tracking-[-0.015em] text-[var(--glass-text)]">
             {media.title || "Unknown Track"}
           </h3>
           <p className="truncate text-[12px] text-[var(--glass-text-muted)]">
@@ -122,18 +121,11 @@ export function MusicPage({ media, theme, isDarkGlass }: MusicPageProps) {
         </div>
       </div>
 
-      {/* Bottom section: Crisp tactile transport controls */}
-      <div
-        className={cn(
-          "flex items-center justify-center gap-3 rounded-2xl border px-3 py-1.5",
-          isDarkGlass
-            ? "border-white/10 bg-white/[0.05]"
-            : "border-white/75 bg-white/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]",
-        )}
-      >
+      {/* Bottom row: Borderless centered Apple-style transport controls */}
+      <div className="relative flex items-center justify-center gap-5 pt-1">
         <motion.button
           type="button"
-          whileHover={{ scale: 1.07 }}
+          whileHover={{ scale: 1.09 }}
           whileTap={{ scale: 0.9 }}
           transition={{ type: "spring", stiffness: 520, damping: 30 }}
           onClick={() => void ipc.mediaPrevious()}
@@ -141,24 +133,24 @@ export function MusicPage({ media, theme, isDarkGlass }: MusicPageProps) {
           className={cn(
             "flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer",
             isDarkGlass
-              ? "text-white/85 hover:bg-white/12"
-              : "text-slate-700 hover:bg-slate-900/[0.06]",
+              ? "text-white/80 hover:bg-white/[0.10] hover:text-white"
+              : "text-slate-700 hover:bg-slate-900/[0.07] hover:text-slate-950",
           )}
         >
-          <SkipBack className="h-[17px] w-[17px] fill-current" />
+          <SkipBack className="h-[18px] w-[18px] fill-current" />
         </motion.button>
 
         <motion.button
           type="button"
           whileHover={{ scale: 1.06 }}
-          whileTap={{ scale: 0.91 }}
+          whileTap={{ scale: 0.92 }}
           transition={{ type: "spring", stiffness: 520, damping: 30 }}
           onClick={() => void ipc.mediaPlayPause()}
           aria-label={media.playing ? "Pause" : "Play"}
-          className="flex h-10 w-10 items-center justify-center rounded-full text-white shadow-sm cursor-pointer"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-white cursor-pointer"
           style={{
             background: `linear-gradient(145deg, ${accentColor}, color-mix(in srgb, ${accentColor} 72%, #0f172a))`,
-            boxShadow: `0 6px 16px -4px ${accentColor}66`,
+            boxShadow: `0 8px 20px -4px ${accentColor}77, inset 0 1px 0 rgba(255,255,255,0.35)`,
           }}
         >
           {media.playing ? (
@@ -170,7 +162,7 @@ export function MusicPage({ media, theme, isDarkGlass }: MusicPageProps) {
 
         <motion.button
           type="button"
-          whileHover={{ scale: 1.07 }}
+          whileHover={{ scale: 1.09 }}
           whileTap={{ scale: 0.9 }}
           transition={{ type: "spring", stiffness: 520, damping: 30 }}
           onClick={() => void ipc.mediaNext()}
@@ -178,11 +170,11 @@ export function MusicPage({ media, theme, isDarkGlass }: MusicPageProps) {
           className={cn(
             "flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer",
             isDarkGlass
-              ? "text-white/85 hover:bg-white/12"
-              : "text-slate-700 hover:bg-slate-900/[0.06]",
+              ? "text-white/80 hover:bg-white/[0.10] hover:text-white"
+              : "text-slate-700 hover:bg-slate-900/[0.07] hover:text-slate-950",
           )}
         >
-          <SkipForward className="h-[17px] w-[17px] fill-current" />
+          <SkipForward className="h-[18px] w-[18px] fill-current" />
         </motion.button>
       </div>
     </div>

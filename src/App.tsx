@@ -36,7 +36,7 @@ import {
 
 const DEFAULT_CUTOUT_WIDTH = 200;
 const DEFAULT_PILL_WIDTH = 176;
-const EXPANDED_CARD_HIT_WIDTH = 428;
+const EXPANDED_CARD_HIT_WIDTH = 440;
 
 const EMPTY_APPS: AppsState = {
   leftPinned: [],

@@ -642,19 +642,21 @@ fn spawn_background_services(app_handle: AppHandle) {
                             let _ = handle.emit(events::APPS_UPDATED, &next_apps);
                         }
 
-                        let agents_updated = state
+                        let agent_sync = state
                             .agents
                             .lock()
                             .ok()
-                            .and_then(|mut list| {
-                                if sync_agent_windows(&mut list, &windows) {
-                                    Some(list.clone())
-                                } else {
-                                    None
-                                }
+                            .map(|mut list| {
+                                let (changed, alerts) = sync_agent_windows(&mut list, &windows);
+                                (changed.then(|| list.clone()), alerts)
                             });
-                        if let Some(snapshot) = agents_updated {
-                            let _ = handle.emit(events::AGENTS_UPDATED, &snapshot);
+                        if let Some((maybe_snapshot, alerts)) = agent_sync {
+                            if let Some(snapshot) = maybe_snapshot {
+                                let _ = handle.emit(events::AGENTS_UPDATED, &snapshot);
+                            }
+                            for alert in alerts {
+                                let _ = handle.emit(events::AGENT_ALERT, &alert);
+                            }
                         }
                     }
                 }
