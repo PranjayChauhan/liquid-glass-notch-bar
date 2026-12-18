@@ -144,8 +144,8 @@ export function AppIcon({
           "glass-focus-ring group relative flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-[8px]",
           "transition-colors duration-150",
           app.focused
-            ? "bg-[var(--glass-hover)] shadow-[inset_0_1px_0_var(--glass-specular-top),0_0_0_1px_var(--glass-border-subtle)]"
-            : "hover:bg-[var(--glass-hover)] active:bg-[var(--glass-active)]",
+            ? "bg-[var(--glass-hover)] shadow-[inset_0_1px_0_rgba(255,255,255,0.34),inset_0_-0.5px_0_rgba(255,255,255,0.12),0_0_0_1px_var(--glass-border-subtle)]"
+            : "hover:bg-[var(--glass-hover)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.24)] active:bg-[var(--glass-active)]",
         )}
       >
         {/* Subtle tactile bloom on hover */}

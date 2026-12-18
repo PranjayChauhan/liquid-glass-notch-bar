@@ -344,7 +344,7 @@ export function TopBar({
         className="liquid-glass-bar-fill pointer-events-auto absolute top-0 left-0 z-10 h-[32px] w-full"
       />
 
-      {/* Layer 2: Crisp Anti-Aliased Specular Rim Tracing Bottom Edge & Concave Cutout */}
+      {/* Layer 2: Crisp Anti-Aliased Liquid Glass Fresnel Rim Tracing Top, Bottom & Concave Scoop */}
       <svg
         width={barWidth}
         height={TOP_BAR_HEIGHT}
@@ -352,27 +352,41 @@ export function TopBar({
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-0 z-20"
       >
+        <defs>
+          <linearGradient id="liquid-rim-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={isDarkGlass ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.72)"} />
+            <stop offset="32%" stopColor={isDarkGlass ? "rgba(255,255,255,0.26)" : "rgba(255,255,255,0.88)"} />
+            <stop offset="50%" stopColor={isDarkGlass ? "rgba(255,255,255,0.48)" : "rgba(255,255,255,0.98)"} />
+            <stop offset="68%" stopColor={isDarkGlass ? "rgba(255,255,255,0.26)" : "rgba(255,255,255,0.88)"} />
+            <stop offset="100%" stopColor={isDarkGlass ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.72)"} />
+          </linearGradient>
+          <linearGradient id="liquid-top-specular" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor={isDarkGlass ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.75)"} />
+            <stop offset="50%" stopColor={isDarkGlass ? "rgba(255,255,255,0.52)" : "rgba(255,255,255,1.0)"} />
+            <stop offset="100%" stopColor={isDarkGlass ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.75)"} />
+          </linearGradient>
+        </defs>
         <line
           x1="0"
           y1="0.5"
           x2={barWidth}
           y2="0.5"
-          stroke="var(--glass-specular-top)"
+          stroke="url(#liquid-top-specular)"
           strokeWidth="1"
         />
         <path
           ref={outerRimPathRef}
           fill="none"
           stroke="var(--glass-rim-outer)"
-          strokeWidth="1.4"
+          strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
         <path
           ref={innerRimPathRef}
           fill="none"
-          stroke="var(--glass-rim-stroke)"
-          strokeWidth="1.05"
+          stroke="url(#liquid-rim-gradient)"
+          strokeWidth="1.1"
           strokeLinecap="round"
           strokeLinejoin="round"
         />

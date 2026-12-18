@@ -220,14 +220,14 @@ export function Notch({
               className="relative overflow-hidden will-change-transform"
               style={{
                 background: isDarkGlass
-                  ? "radial-gradient(115% 75% at 50% 0%, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0) 56%), linear-gradient(180deg, rgba(16, 19, 28, 0.96) 0%, rgba(10, 12, 19, 0.98) 100%)"
-                  : "radial-gradient(115% 75% at 50% 0%, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0) 58%), linear-gradient(180deg, rgba(246, 249, 254, 0.96) 0%, rgba(238, 243, 251, 0.98) 100%)",
+                  ? "radial-gradient(110% 70% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(255, 255, 255, 0) 70%), linear-gradient(180deg, rgba(16, 20, 32, 0.78) 0%, rgba(10, 13, 22, 0.84) 100%)"
+                  : "radial-gradient(110% 70% at 50% 0%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.18) 52%, rgba(255, 255, 255, 0) 74%), linear-gradient(180deg, rgba(245, 249, 255, 0.78) 0%, rgba(235, 242, 252, 0.84) 100%)",
                 border: isDarkGlass
-                  ? "1px solid rgba(255, 255, 255, 0.13)"
-                  : "1px solid rgba(255, 255, 255, 0.92)",
+                  ? "1px solid rgba(255, 255, 255, 0.22)"
+                  : "1px solid rgba(255, 255, 255, 0.90)",
                 boxShadow: isDarkGlass
-                  ? "inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 0 0.5px rgba(0, 0, 0, 0.65), 0 22px 52px -8px rgba(0, 0, 0, 0.68)"
-                  : "inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 0 0 0.5px rgba(15, 23, 42, 0.10), 0 20px 48px -8px rgba(15, 23, 42, 0.18)",
+                  ? "inset 0 1px 0 rgba(255, 255, 255, 0.34), inset 0 -1px 0 rgba(255, 255, 255, 0.12), inset 1px 0 0 rgba(255, 255, 255, 0.10), inset -1px 0 0 rgba(255, 255, 255, 0.10), 0 0 0 0.5px rgba(0, 0, 0, 0.65), 0 24px 56px -10px rgba(0, 0, 0, 0.68)"
+                  : "inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 0 -1px 0 rgba(255, 255, 255, 0.55), 0 0 0 0.5px rgba(15, 23, 42, 0.12), 0 22px 52px -10px rgba(15, 23, 42, 0.20)",
               }}
             >
               {/* Crisp top specular highlight rim on dropped card */}
