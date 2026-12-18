@@ -29,9 +29,9 @@ import { AppContextMenu } from "./AppContextMenu";
 import { AppIcon } from "./AppIcon";
 import { StartButton } from "./StartButton";
 
-export const TOP_BAR_HEIGHT = 40;
-const TOP_BRIDGE_Y = 2.0;
-const SCOOP_FLARE = 16;
+export const TOP_BAR_HEIGHT = 32;
+const TOP_BRIDGE_Y = 1.5;
+const SCOOP_FLARE = 14;
 
 export interface TopBarProps {
   apps: AppsState;
@@ -80,11 +80,11 @@ function buildTopBarFillPath(width: number, cutoutWidth: number): string {
     `L ${w.toFixed(2)} 0`,
     `L ${w.toFixed(2)} ${h}`,
     `L ${rxOut.toFixed(2)} ${h}`,
-    `C ${(cx + r + 7.5).toFixed(2)} ${h} ${(cx + r + 1.8).toFixed(2)} ${(midY + 10.5).toFixed(2)} ${(cx + r).toFixed(2)} ${midY.toFixed(2)}`,
-    `C ${(cx + r - 1.8).toFixed(2)} ${(midY - 10.5).toFixed(2)} ${(cx + r - 7.5).toFixed(2)} ${topY} ${rxIn.toFixed(2)} ${topY}`,
+    `C ${(cx + r + 6.5).toFixed(2)} ${h} ${(cx + r + 1.5).toFixed(2)} ${(midY + 8.2).toFixed(2)} ${(cx + r).toFixed(2)} ${midY.toFixed(2)}`,
+    `C ${(cx + r - 1.5).toFixed(2)} ${(midY - 8.2).toFixed(2)} ${(cx + r - 6.5).toFixed(2)} ${topY} ${rxIn.toFixed(2)} ${topY}`,
     `L ${lxIn.toFixed(2)} ${topY}`,
-    `C ${(cx - r + 7.5).toFixed(2)} ${topY} ${(cx - r + 1.8).toFixed(2)} ${(midY - 10.5).toFixed(2)} ${(cx - r).toFixed(2)} ${midY.toFixed(2)}`,
-    `C ${(cx - r - 1.8).toFixed(2)} ${(midY + 10.5).toFixed(2)} ${(cx - r - 7.5).toFixed(2)} ${h} ${lxOut.toFixed(2)} ${h}`,
+    `C ${(cx - r + 6.5).toFixed(2)} ${topY} ${(cx - r + 1.5).toFixed(2)} ${(midY - 8.2).toFixed(2)} ${(cx - r).toFixed(2)} ${midY.toFixed(2)}`,
+    `C ${(cx - r - 1.5).toFixed(2)} ${(midY + 8.2).toFixed(2)} ${(cx - r - 6.5).toFixed(2)} ${h} ${lxOut.toFixed(2)} ${h}`,
     `L 0 ${h}`,
     `Z`,
   ].join(" ");
@@ -111,11 +111,11 @@ function buildTopBarRimPath(width: number, cutoutWidth: number): string {
   return [
     `M 0 ${yBot.toFixed(2)}`,
     `L ${lxOut.toFixed(2)} ${yBot.toFixed(2)}`,
-    `C ${(cx - r - 7.5).toFixed(2)} ${yBot.toFixed(2)} ${(cx - r - 1.8).toFixed(2)} ${(midY + 10.5).toFixed(2)} ${(cx - r).toFixed(2)} ${midY.toFixed(2)}`,
-    `C ${(cx - r + 1.8).toFixed(2)} ${(midY - 10.5).toFixed(2)} ${(cx - r + 7.5).toFixed(2)} ${yTop.toFixed(2)} ${lxIn.toFixed(2)} ${yTop.toFixed(2)}`,
+    `C ${(cx - r - 6.5).toFixed(2)} ${yBot.toFixed(2)} ${(cx - r - 1.5).toFixed(2)} ${(midY + 8.2).toFixed(2)} ${(cx - r).toFixed(2)} ${midY.toFixed(2)}`,
+    `C ${(cx - r + 1.5).toFixed(2)} ${(midY - 8.2).toFixed(2)} ${(cx - r + 6.5).toFixed(2)} ${yTop.toFixed(2)} ${lxIn.toFixed(2)} ${yTop.toFixed(2)}`,
     `L ${rxIn.toFixed(2)} ${yTop.toFixed(2)}`,
-    `C ${(cx + r - 7.5).toFixed(2)} ${yTop.toFixed(2)} ${(cx + r - 1.8).toFixed(2)} ${(midY - 10.5).toFixed(2)} ${(cx + r).toFixed(2)} ${midY.toFixed(2)}`,
-    `C ${(cx + r + 1.8).toFixed(2)} ${(midY + 10.5).toFixed(2)} ${(cx + r + 7.5).toFixed(2)} ${yBot.toFixed(2)} ${rxOut.toFixed(2)} ${yBot.toFixed(2)}`,
+    `C ${(cx + r - 6.5).toFixed(2)} ${yTop.toFixed(2)} ${(cx + r - 1.5).toFixed(2)} ${(midY - 8.2).toFixed(2)} ${(cx + r).toFixed(2)} ${midY.toFixed(2)}`,
+    `C ${(cx + r + 1.5).toFixed(2)} ${(midY + 8.2).toFixed(2)} ${(cx + r + 6.5).toFixed(2)} ${yBot.toFixed(2)} ${rxOut.toFixed(2)} ${yBot.toFixed(2)}`,
     `L ${w.toFixed(2)} ${yBot.toFixed(2)}`,
   ].join(" ");
 }
@@ -301,7 +301,7 @@ export function TopBar({
       data-glass-theme={isDarkGlass ? "dark" : "light"}
       data-cutout-width={Math.round(cutoutWidth)}
       className={cn(
-        "relative h-[40px] w-full overflow-visible select-none",
+        "relative h-[32px] w-full overflow-visible select-none",
         className,
       )}
     >
@@ -341,7 +341,7 @@ export function TopBar({
       <div
         ref={backdropRef}
         aria-hidden="true"
-        className="liquid-glass-bar-fill pointer-events-auto absolute top-0 left-0 z-10 h-[40px] w-full"
+        className="liquid-glass-bar-fill pointer-events-auto absolute top-0 left-0 z-10 h-[32px] w-full"
       />
 
       {/* Layer 2: Crisp Anti-Aliased Specular Rim Tracing Bottom Edge & Concave Cutout */}
@@ -380,7 +380,7 @@ export function TopBar({
 
       {/* Layer 3A-Start: Far-Left Windows Start Button */}
       {config.showStartButton && (
-        <div className="pointer-events-auto absolute top-0 left-2.5 z-30 flex h-[40px] items-center gap-1.5">
+        <div className="pointer-events-auto absolute top-0 left-2 z-30 flex h-[32px] items-center gap-1.5">
           <StartButton />
           <span
             aria-hidden="true"
@@ -395,7 +395,7 @@ export function TopBar({
           left: leftEdgeStart,
           right: leftWingRightPos,
         }}
-        className="pointer-events-auto absolute top-0 z-30 flex h-[40px] items-center justify-end overflow-x-auto overflow-y-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="pointer-events-auto absolute top-0 z-30 flex h-[32px] items-center justify-end overflow-x-auto overflow-y-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <nav
           aria-label="Left Pinned Applications"
@@ -415,7 +415,7 @@ export function TopBar({
       </motion.div>
 
       {/* Layer 3B: Center Dynamic Island Notch Slot */}
-      <div className="pointer-events-none absolute top-[4px] left-1/2 z-40 flex -translate-x-1/2 justify-center overflow-visible">
+      <div className="pointer-events-none absolute top-[3px] left-1/2 z-40 flex -translate-x-1/2 justify-center overflow-visible">
         <div className="pointer-events-auto">{children}</div>
       </div>
 
@@ -425,7 +425,7 @@ export function TopBar({
           left: rightWingLeftPos,
           right: 10,
         }}
-        className="pointer-events-auto absolute top-0 z-30 flex h-[40px] items-center justify-start gap-[3px] overflow-x-auto overflow-y-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="pointer-events-auto absolute top-0 z-30 flex h-[32px] items-center justify-start gap-[3px] overflow-x-auto overflow-y-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         <nav
           aria-label="Right Pinned Applications"

@@ -78,7 +78,7 @@ export function AppContextMenu({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -4, scale: 0.97 }}
       transition={MENU_SPRING}
-      style={{ left: clampedLeft, top: 46, width: MENU_WIDTH }}
+      style={{ left: clampedLeft, top: 38, width: MENU_WIDTH }}
       className="liquid-glass-menu pointer-events-auto fixed z-50 rounded-[14px] p-1.5"
     >
       {/* Header */}

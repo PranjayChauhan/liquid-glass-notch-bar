@@ -11,16 +11,18 @@ use serde::{Deserialize, Serialize};
 use crate::models::{HitRect, NotchBoundsPayload};
 
 /// Logical height (px at 96 DPI) reserved at the top edge of the primary monitor.
-pub const TOP_BAR_LOGICAL_HEIGHT: f64 = 40.0;
+/// 32px logical = 40px physical at 125% DPI, matching Windows 11's native top taskbar work area
+/// with 0px gap, 0px overlap, and zero Explorer fighting.
+pub const TOP_BAR_LOGICAL_HEIGHT: f64 = 32.0;
 
-/// Default collapsed overlay window logical height (matches sleek 40px top bar).
-pub const COLLAPSED_WINDOW_LOGICAL_HEIGHT: f64 = 40.0;
+/// Default collapsed overlay window logical height (matches sleek 32px logical / 40px physical top bar).
+pub const COLLAPSED_WINDOW_LOGICAL_HEIGHT: f64 = 32.0;
 
 /// Default logical center cutout and pill widths (must match frontend `useNotchState.ts`).
 pub const DEFAULT_CUTOUT_LOGICAL_WIDTH: f64 = 200.0;
 pub const DEFAULT_PILL_LOGICAL_WIDTH: f64 = 176.0;
-const TOP_BRIDGE_LOGICAL_Y: f64 = 2.0;
-const SCOOP_FLARE_LOGICAL: f64 = 16.0;
+const TOP_BRIDGE_LOGICAL_Y: f64 = 1.5;
+const SCOOP_FLARE_LOGICAL: f64 = 14.0;
 
 /// Physical hit region rectangle converted from logical frontend coordinates.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -79,9 +81,9 @@ pub fn compute_topbar_scoop_polygon(
     let flare = SCOOP_FLARE_LOGICAL * scale;
     let top_y = TOP_BRIDGE_LOGICAL_Y * scale;
     let mid_y = (top_y + h) / 2.0;
-    let c1 = 7.5 * scale;
-    let c2 = 1.8 * scale;
-    let c_dy = 10.5 * scale;
+    let c1 = 6.5 * scale;
+    let c2 = 1.5 * scale;
+    let c_dy = 8.2 * scale;
 
     let rx_out = cx + r + flare;
     let rx_in = cx + r - flare;
@@ -394,8 +396,8 @@ pub fn ensure_top_work_area(
         .is_ok()
     };
 
-    // Only touch the desktop work area (and snap windows) when it actually drifted.
-    // Doing this every tick made windows visibly resize/jump on their own.
+    // Only write SPI_SETWORKAREA when the desktop work area actually differs from our bar height,
+    // so we never fight Windows Explorer / Windhawk when they already reserve the exact same edge.
     if !got || cur_rc != target_rc {
         unsafe {
             let _ = SystemParametersInfoW(
@@ -405,8 +407,11 @@ pub fn ensure_top_work_area(
                 SPIF_SENDCHANGE,
             );
         }
-        snap_maximized_windows_to_workarea(our_hwnd, target_rc);
     }
+
+    // One-shot startup alignment for any already-maximized windows whose visible DWM extended frame
+    // drifted away from the top work-area edge (e.g., UWP/WinUI apps with a 9px invisible frame).
+    snap_maximized_windows_to_workarea(our_hwnd, target_rc);
 }
 
 #[cfg(not(windows))]
@@ -426,7 +431,9 @@ fn snap_maximized_windows_to_workarea(
 ) {
     use std::ffi::c_void;
     use windows::Win32::Foundation::{BOOL, HWND, LPARAM, RECT};
-    use windows::Win32::Graphics::Dwm::{DwmGetWindowAttribute, DWMWA_CLOAKED};
+    use windows::Win32::Graphics::Dwm::{
+        DwmGetWindowAttribute, DWMWA_CLOAKED, DWMWA_EXTENDED_FRAME_BOUNDS,
+    };
     use windows::Win32::Graphics::Gdi::{
         GetMonitorInfoW, MonitorFromWindow, MONITORINFO, MONITOR_DEFAULTTONEAREST,
     };
@@ -500,17 +507,32 @@ fn snap_maximized_windows_to_workarea(
             return BOOL(1);
         }
 
-        // Windows 11 maximized windows normally extend ~7-8px invisible frame border on left/right/bottom;
-        // check `win_rc.top` against `target.top` (allowing invisible 8px top shadow overhang only if <=0).
-        if (win_rc.top - ctx.target.top).abs() > 10 {
-            let frame_pad = (ctx.target.left - win_rc.left).clamp(0, 12);
-            let w = (ctx.target.right - ctx.target.left) + frame_pad * 2;
-            let h = (ctx.target.bottom - ctx.target.top) + frame_pad;
+        // Compute the real visible DWM extended frame bounds so invisible Windows 11 resize/shadow
+        // borders (typically 7-9px on all 4 sides, including top for UWP/WinUI apps like WhatsApp)
+        // stay tucked cleanly behind our top bar instead of showing a white top border strip.
+        let mut ef_rc = win_rc;
+        let _ = DwmGetWindowAttribute(
+            hwnd,
+            DWMWA_EXTENDED_FRAME_BOUNDS,
+            &mut ef_rc as *mut _ as *mut c_void,
+            std::mem::size_of::<RECT>() as u32,
+        );
+
+        let left_inset = (ef_rc.left - win_rc.left).clamp(0, 16);
+        let top_inset = (ef_rc.top - win_rc.top).clamp(0, 16);
+        let right_inset = (win_rc.right - ef_rc.right).clamp(0, 16);
+        let bottom_inset = (win_rc.bottom - ef_rc.bottom).clamp(0, 16);
+
+        if (ef_rc.top - ctx.target.top).abs() > 2 || (ef_rc.bottom - ctx.target.bottom).abs() > 2 {
+            let x = ctx.target.left - left_inset;
+            let y = ctx.target.top - top_inset;
+            let w = (ctx.target.right - ctx.target.left) + left_inset + right_inset;
+            let h = (ctx.target.bottom - ctx.target.top) + top_inset + bottom_inset;
             let _ = SetWindowPos(
                 hwnd,
                 None,
-                ctx.target.left - frame_pad,
-                ctx.target.top,
+                x,
+                y,
                 w,
                 h,
                 SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER,

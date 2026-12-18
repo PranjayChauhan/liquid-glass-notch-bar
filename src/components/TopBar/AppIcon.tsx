@@ -141,7 +141,7 @@ export function AppIcon({
         whileTap={{ scale: 0.92, y: 0 }}
         transition={ICON_SPRING}
         className={cn(
-          "glass-focus-ring group relative flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-[9px]",
+          "glass-focus-ring group relative flex h-[28px] w-[28px] cursor-pointer items-center justify-center rounded-[8px]",
           "transition-colors duration-150",
           app.focused
             ? "bg-[var(--glass-hover)] shadow-[inset_0_1px_0_var(--glass-specular-top),0_0_0_1px_var(--glass-border-subtle)]"
@@ -165,7 +165,7 @@ export function AppIcon({
               src={app.iconDataUrl}
               alt=""
               draggable={false}
-              className="h-[20px] w-[20px] rounded-[5px] object-contain drop-shadow-[0_1px_2px_rgba(15,23,42,0.22)]"
+              className="h-[19px] w-[19px] rounded-[4px] object-contain drop-shadow-[0_1px_2px_rgba(15,23,42,0.22)]"
             />
           ) : (
             <FallbackAppGlyph app={app} />
@@ -185,7 +185,7 @@ export function AppIcon({
               }}
               exit={{ opacity: 0, scaleX: 0.2 }}
               transition={ICON_SPRING}
-              className="pointer-events-none absolute bottom-[1.5px] left-1/2 h-[2.5px] -translate-x-1/2 rounded-full"
+              className="pointer-events-none absolute bottom-[1px] left-1/2 h-[2px] -translate-x-1/2 rounded-full"
               style={{
                 backgroundColor: "var(--win-accent)",
                 boxShadow: app.focused
@@ -206,7 +206,7 @@ export function AppIcon({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -3, scale: 0.97 }}
             transition={TOOLTIP_SPRING}
-            className="liquid-glass-tooltip pointer-events-none absolute top-[41px] left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-medium tracking-[-0.01em]"
+            className="liquid-glass-tooltip pointer-events-none absolute top-[34px] left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-medium tracking-[-0.01em]"
           >
             {app.name}
           </motion.div>

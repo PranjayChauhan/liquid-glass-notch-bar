@@ -21,10 +21,10 @@ export function AgentLogo({
 }: AgentLogoProps) {
   const isSm = size === "sm";
   const boxClass = isSm
-    ? "h-5 w-5 rounded-[6px]"
+    ? "h-[18px] w-[18px] rounded-[5px]"
     : "h-9 w-9 rounded-[11px]";
-  const imgClass = isSm ? "h-[16px] w-[16px]" : "h-[24px] w-[24px]";
-  const svgClass = isSm ? "h-3.5 w-3.5" : "h-[21px] w-[21px]";
+  const imgClass = isSm ? "h-[15px] w-[15px]" : "h-[24px] w-[24px]";
+  const svgClass = isSm ? "h-3 w-3" : "h-[21px] w-[21px]";
 
   // 1. Real native Windows 48x48 icon extracted from the installed .exe / Store app
   if (agent.iconDataUrl) {

@@ -28,7 +28,7 @@ export function PeekMusicView({ media, theme }: PeekMusicViewProps) {
       />
 
       {/* Compact album artwork with breathing aura */}
-      <div className="relative flex h-[22px] w-[22px] shrink-0 items-center justify-center">
+      <div className="relative flex h-[20px] w-[20px] shrink-0 items-center justify-center">
         <motion.span
           aria-hidden="true"
           className="pointer-events-none absolute -inset-1 rounded-lg"
@@ -41,12 +41,12 @@ export function PeekMusicView({ media, theme }: PeekMusicViewProps) {
           <img
             src={media.albumArtDataUrl}
             alt={media.title || "Album artwork"}
-            className="relative h-[22px] w-[22px] rounded-[6px] object-cover ring-1 ring-white/40 shadow-sm"
+            className="relative h-[20px] w-[20px] rounded-[5px] object-cover ring-1 ring-white/40 shadow-sm"
             draggable={false}
           />
         ) : (
           <div
-            className="relative flex h-[22px] w-[22px] items-center justify-center rounded-[6px] ring-1 ring-white/40 shadow-sm"
+            className="relative flex h-[20px] w-[20px] items-center justify-center rounded-[5px] ring-1 ring-white/40 shadow-sm"
             style={{
               background: `linear-gradient(135deg, ${accentColor}dd 0%, ${accentColor}66 55%, rgba(15,23,42,0.75) 100%)`,
             }}

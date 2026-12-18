@@ -49,7 +49,7 @@ const CONTENT_TRANSITION = {
   ease: [0.22, 1, 0.36, 1] as const,
 };
 
-const COLLAPSED_HEIGHT_PX = 32;
+const COLLAPSED_HEIGHT_PX = 26;
 
 export function Notch({
   system,
@@ -109,7 +109,7 @@ export function Notch({
         animate={{
           width: pillWidthPx,
           height: COLLAPSED_HEIGHT_PX,
-          borderRadius: 16,
+          borderRadius: 13,
           scale: expanded ? 0.985 : 1,
         }}
         transition={CAPSULE_SPRING}
@@ -206,7 +206,7 @@ export function Notch({
             animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
             exit={{ opacity: 0, y: -8, scale: 0.95, filter: "blur(4px)" }}
             transition={DROP_CARD_SPRING}
-            className="pt-[10px] origin-top"
+            className="pt-[8px] origin-top"
             data-notch-expanded-card="true"
           >
             <motion.div
