@@ -31,9 +31,9 @@ export function PeekMusicView({ media, theme }: PeekMusicViewProps) {
       <div className="relative flex h-[22px] w-[22px] shrink-0 items-center justify-center">
         <motion.span
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-1 rounded-lg blur-[6px]"
+          className="pointer-events-none absolute -inset-1 rounded-lg"
           style={{ backgroundColor: accentColor }}
-          animate={{ opacity: [0.24, 0.5, 0.24], scale: [0.92, 1.08, 0.92] }}
+          animate={{ opacity: [0.2, 0.4, 0.2] }}
           transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
         />
 

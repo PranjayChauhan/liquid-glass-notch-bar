@@ -21,8 +21,6 @@ pub const DEFAULT_CUTOUT_LOGICAL_WIDTH: f64 = 200.0;
 pub const DEFAULT_PILL_LOGICAL_WIDTH: f64 = 176.0;
 const TOP_BRIDGE_LOGICAL_Y: f64 = 2.0;
 const SCOOP_FLARE_LOGICAL: f64 = 16.0;
-const PILL_TOP_LOGICAL_Y: f64 = 4.0;
-const PILL_LOGICAL_HEIGHT: f64 = 32.0;
 
 /// Physical hit region rectangle converted from logical frontend coordinates.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,6 +42,8 @@ struct SavedRect {
 
 static REGISTERED_HWND: Lazy<Mutex<Option<isize>>> = Lazy::new(|| Mutex::new(None));
 static ORIGINAL_WORK_AREA: Lazy<Mutex<Option<SavedRect>>> = Lazy::new(|| Mutex::new(None));
+static EXPANDED_HIT_STATE: Lazy<Mutex<Option<(i32, i32, Vec<PhysicalHitRegion>)>>> =
+    Lazy::new(|| Mutex::new(None));
 
 fn workarea_backup_path() -> PathBuf {
     if let Ok(appdata) = std::env::var("APPDATA") {
@@ -394,6 +394,8 @@ pub fn ensure_top_work_area(
         .is_ok()
     };
 
+    // Only touch the desktop work area (and snap windows) when it actually drifted.
+    // Doing this every tick made windows visibly resize/jump on their own.
     if !got || cur_rc != target_rc {
         unsafe {
             let _ = SystemParametersInfoW(
@@ -403,9 +405,8 @@ pub fn ensure_top_work_area(
                 SPIF_SENDCHANGE,
             );
         }
+        snap_maximized_windows_to_workarea(our_hwnd, target_rc);
     }
-
-    snap_maximized_windows_to_workarea(our_hwnd, target_rc);
 }
 
 #[cfg(not(windows))]
@@ -564,21 +565,18 @@ pub fn unregister_top_appbar() {
 #[cfg(not(windows))]
 pub fn unregister_top_appbar() {}
 
-/// Dynamically resize the top overlay window and apply precision GDI `SetWindowRgn` matching
-/// the exact sculpted top bar, center cutout scoop, floating pill, and expanded card so DWM
-/// Acrylic blurs ONLY inside the glass surfaces and everything outside is 100% click-through.
+/// Dynamically resize the top overlay window without calling `SetWindowRgn` (which breaks
+/// Windows 11 DirectComposition and exposes legacy GDI titlebars). Instead, while expanded,
+/// `sync_cursor_clickthrough` toggles `WS_EX_TRANSPARENT` cleanly based on `EXPANDED_HIT_STATE`.
 #[cfg(windows)]
 pub fn apply_notch_window_bounds(
     hwnd_raw: isize,
     bounds: &NotchBoundsPayload,
 ) -> Result<(), String> {
-    use windows::Win32::Foundation::{HWND, POINT};
-    use windows::Win32::Graphics::Gdi::{
-        CombineRgn, CreatePolygonRgn, CreateRectRgn, CreateRoundRectRgn, DeleteObject,
-        SetWindowRgn, RGN_OR, WINDING,
-    };
+    use windows::Win32::Foundation::HWND;
     use windows::Win32::UI::WindowsAndMessaging::{
-        SetWindowPos, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOOWNERZORDER,
+        GetWindowLongPtrW, SetWindowLongPtrW, SetWindowPos, GWL_EXSTYLE, HWND_TOPMOST,
+        SWP_NOACTIVATE, SWP_NOOWNERZORDER, WS_EX_TRANSPARENT,
     };
 
     if hwnd_raw == 0 {
@@ -591,16 +589,23 @@ pub fn apply_notch_window_bounds(
     let (height_px, regions) = compute_physical_hit_regions(bounds, screen_w, scale);
     let hwnd = HWND(hwnd_raw as *mut _);
 
-    let bar_h_px = (TOP_BAR_LOGICAL_HEIGHT * scale).round() as i32;
-    let cutout_w = bounds.cutout_width.unwrap_or(DEFAULT_CUTOUT_LOGICAL_WIDTH);
-    let pill_w_px = (bounds.pill_width.unwrap_or(DEFAULT_PILL_LOGICAL_WIDTH) * scale)
-        .round()
-        .max(120.0) as i32;
-    let pill_top_px = (PILL_TOP_LOGICAL_Y * scale).round() as i32;
-    let pill_h_px = (PILL_LOGICAL_HEIGHT * scale).round() as i32;
-    let cx = screen_w / 2;
+    if let Ok(mut slot) = EXPANDED_HIT_STATE.lock() {
+        if bounds.expanded {
+            *slot = Some((metrics.left, metrics.top, regions));
+        } else {
+            *slot = None;
+        }
+    }
 
     unsafe {
+        // When collapsed, ensure clicks on the 40px top bar are always accepted.
+        if !bounds.expanded {
+            let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+            if (ex & (WS_EX_TRANSPARENT.0 as isize)) != 0 {
+                SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex & !(WS_EX_TRANSPARENT.0 as isize));
+            }
+        }
+
         let _ = SetWindowPos(
             hwnd,
             HWND_TOPMOST,
@@ -610,70 +615,58 @@ pub fn apply_notch_window_bounds(
             height_px,
             SWP_NOACTIVATE | SWP_NOOWNERZORDER,
         );
-
-        let combined = CreateRectRgn(0, 0, 0, 0);
-
-        // 1. Exact TopBar polygon with smooth inward-curved center scoop
-        let poly_pts = compute_topbar_scoop_polygon(screen_w, bar_h_px, cutout_w, scale);
-        let gdi_pts: Vec<POINT> = poly_pts
-            .into_iter()
-            .map(|(x, y)| POINT { x, y })
-            .collect();
-        let bar_rgn = CreatePolygonRgn(&gdi_pts, WINDING);
-        if !bar_rgn.is_invalid() {
-            let _ = CombineRgn(combined, combined, bar_rgn, RGN_OR);
-            let _ = DeleteObject(bar_rgn);
-        }
-
-        // 2. Floating pill notch nestled inside the curved center scoop
-        let pill_left = cx - pill_w_px / 2;
-        let pill_right = pill_left + pill_w_px;
-        let pill_rgn = CreateRoundRectRgn(
-            pill_left,
-            pill_top_px,
-            pill_right,
-            pill_top_px + pill_h_px,
-            pill_h_px,
-            pill_h_px,
-        );
-        if !pill_rgn.is_invalid() {
-            let _ = CombineRgn(combined, combined, pill_rgn, RGN_OR);
-            let _ = DeleteObject(pill_rgn);
-        }
-
-        // 3. Expanded card and/or context menu hit-regions (skip full-width top bar rect)
-        if bounds.expanded {
-            for r in &regions {
-                let is_top_strip = r.rounded_radius == 0 && r.top <= 4 && (r.right - r.left) > screen_w / 2;
-                if is_top_strip {
-                    continue;
-                }
-                let part = if r.rounded_radius > 0 {
-                    CreateRoundRectRgn(
-                        r.left,
-                        r.top,
-                        r.right,
-                        r.bottom,
-                        r.rounded_radius * 2,
-                        r.rounded_radius * 2,
-                    )
-                } else {
-                    CreateRectRgn(r.left, r.top, r.right, r.bottom)
-                };
-                if !part.is_invalid() {
-                    let _ = CombineRgn(combined, combined, part, RGN_OR);
-                    let _ = DeleteObject(part);
-                }
-            }
-        }
-
-        // SetWindowRgn takes ownership of `combined` on success.
-        if SetWindowRgn(hwnd, combined, true) == 0 {
-            let _ = DeleteObject(combined);
-        }
     }
 
     Ok(())
+}
+
+/// Lightweight cursor hit-test helper called only while the notch card is expanded so
+/// transparent areas beside the dropped card pass clicks directly through to windows underneath
+/// without using laggy `SetWindowRgn`.
+#[cfg(windows)]
+pub fn sync_cursor_clickthrough(hwnd_raw: isize) -> bool {
+    use windows::Win32::Foundation::{HWND, POINT};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        GetCursorPos, GetWindowLongPtrW, SetWindowLongPtrW, GWL_EXSTYLE, WS_EX_TRANSPARENT,
+    };
+
+    if hwnd_raw == 0 {
+        return false;
+    }
+
+    let state_snapshot = EXPANDED_HIT_STATE.lock().ok().and_then(|g| g.clone());
+    let Some((origin_x, origin_y, regions)) = state_snapshot else {
+        return false;
+    };
+
+    let mut pt = POINT::default();
+    if unsafe { GetCursorPos(&mut pt) }.is_err() {
+        return true;
+    }
+
+    let local_x = pt.x - origin_x;
+    let local_y = pt.y - origin_y;
+    let inside = regions.iter().any(|r| {
+        local_x >= r.left && local_x <= r.right && local_y >= r.top && local_y <= r.bottom
+    });
+
+    let hwnd = HWND(hwnd_raw as *mut _);
+    unsafe {
+        let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        let is_transparent = (ex & (WS_EX_TRANSPARENT.0 as isize)) != 0;
+        if inside && is_transparent {
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex & !(WS_EX_TRANSPARENT.0 as isize));
+        } else if !inside && !is_transparent {
+            SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | (WS_EX_TRANSPARENT.0 as isize));
+        }
+    }
+
+    true
+}
+
+#[cfg(not(windows))]
+pub fn sync_cursor_clickthrough(_hwnd_raw: isize) -> bool {
+    false
 }
 
 #[cfg(not(windows))]

@@ -28,13 +28,13 @@ use crate::services::system::{
     toggle_master_mute, toggle_mic_mute as sys_toggle_mic_mute,
 };
 use crate::win32::appbar::{
-    apply_notch_window_bounds, detect_fullscreen_active, ensure_top_work_area,
-    register_top_appbar, set_window_fullscreen_hidden, unregister_top_appbar,
-    TOP_BAR_LOGICAL_HEIGHT,
+    apply_notch_window_bounds, detect_fullscreen_active, register_top_appbar,
+    set_window_fullscreen_hidden, sync_cursor_clickthrough, unregister_top_appbar,
+    FULLSCREEN_AUTOHIDE_ENABLED, TOP_BAR_LOGICAL_HEIGHT,
 };
 use crate::win32::taskbar_hide::{
     install_panic_restore_hook, restore_native_taskbar_unconditional, set_native_taskbar_visible,
-    should_keep_native_taskbar, toggle_native_taskbar, TaskbarGuard,
+    toggle_native_taskbar, TaskbarGuard,
 };
 use crate::win32::vibrancy::{apply_window_acrylic_tint, configure_top_bar_window};
 
@@ -659,13 +659,13 @@ fn spawn_background_services(app_handle: AppHandle) {
                     }
                 }
 
-                tokio::time::sleep(Duration::from_millis(800)).await;
+                tokio::time::sleep(Duration::from_millis(1500)).await;
             }
         });
     }
 
-    // 3. Fullscreen detector loop (~400ms)
-    {
+    // 3. Fullscreen detector loop (skipped when FULLSCREEN_AUTOHIDE_ENABLED is false)
+    if FULLSCREEN_AUTOHIDE_ENABLED {
         let handle = app_handle.clone();
         tauri::async_runtime::spawn(async move {
             let mut prev_fullscreen = false;
@@ -692,7 +692,6 @@ fn spawn_background_services(app_handle: AppHandle) {
                     }
 
                     if is_fs {
-                        // Brief delay so the frontend upward glide animation can begin before hiding HWND.
                         tokio::time::sleep(Duration::from_millis(160)).await;
                         set_window_fullscreen_hidden(raw_hwnd, true);
                     } else {
@@ -700,12 +699,30 @@ fn spawn_background_services(app_handle: AppHandle) {
                     }
                 }
 
-                tokio::time::sleep(Duration::from_millis(400)).await;
+                tokio::time::sleep(Duration::from_millis(600)).await;
             }
         });
     }
 
-    // 4. System telemetry & Windows Theme / Accent watcher (~1500ms)
+    // 3b. Lightweight click-through cursor monitor (only active while expanded card is open)
+    {
+        let handle = app_handle.clone();
+        tauri::async_runtime::spawn(async move {
+            loop {
+                let state = handle.state::<AppState>();
+                let raw_hwnd = state.main_hwnd.load(Ordering::SeqCst);
+                let is_expanded = sync_cursor_clickthrough(raw_hwnd);
+                let delay = if is_expanded {
+                    Duration::from_millis(45)
+                } else {
+                    Duration::from_millis(180)
+                };
+                tokio::time::sleep(delay).await;
+            }
+        });
+    }
+
+    // 4. System telemetry & Windows Theme / Accent watcher (~3000ms, never spams SPI_SETWORKAREA)
     {
         let handle = app_handle.clone();
         tauri::async_runtime::spawn(async move {
@@ -715,7 +732,7 @@ fn spawn_background_services(app_handle: AppHandle) {
                     .config
                     .lock()
                     .map(|g| g.glass_mode)
-                    .unwrap_or(crate::models::GlassMode::LightLocked);
+                    .unwrap_or(crate::models::GlassMode::AutoWindows);
                 let fs_active = state
                     .system
                     .lock()
@@ -743,22 +760,7 @@ fn spawn_background_services(app_handle: AppHandle) {
                         })
                         .unwrap_or(false);
                     if theme_changed {
-                        let hwnd = state.main_hwnd.load(Ordering::SeqCst);
-                        let is_dark_glass = glass_mode == crate::models::GlassMode::AutoWindows && next_theme.is_dark;
-                        let _ = apply_window_acrylic_tint(hwnd, is_dark_glass);
                         let _ = handle.emit(events::THEME_UPDATED, &next_theme);
-                    }
-
-                    if !fs_active {
-                        let hwnd = state.main_hwnd.load(Ordering::SeqCst);
-                        let hide_native = state
-                            .config
-                            .lock()
-                            .map(|c| c.hide_native_taskbar)
-                            .unwrap_or(true)
-                            && !should_keep_native_taskbar();
-                        let our = if hwnd != 0 { Some(hwnd) } else { None };
-                        ensure_top_work_area(our, TOP_BAR_LOGICAL_HEIGHT, hide_native);
                     }
 
                     let sys_changed = state
@@ -778,12 +780,12 @@ fn spawn_background_services(app_handle: AppHandle) {
                     }
                 }
 
-                tokio::time::sleep(Duration::from_millis(1500)).await;
+                tokio::time::sleep(Duration::from_millis(3000)).await;
             }
         });
     }
 
-    // 5. Media SMTC watcher (~1000ms)
+    // 5. Media SMTC watcher (~1500ms)
     {
         let handle = app_handle.clone();
         tauri::async_runtime::spawn(async move {
@@ -808,7 +810,7 @@ fn spawn_background_services(app_handle: AppHandle) {
                     let _ = handle.emit(events::MEDIA_UPDATED, &next_media);
                 }
 
-                tokio::time::sleep(Duration::from_millis(1000)).await;
+                tokio::time::sleep(Duration::from_millis(1500)).await;
             }
         });
     }

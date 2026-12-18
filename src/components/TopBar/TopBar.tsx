@@ -334,7 +334,6 @@ export function TopBar({
         <path
           ref={shadowPathRef}
           fill={isDarkGlass ? "rgba(10, 12, 18, 0.28)" : "rgba(255, 255, 255, 0.20)"}
-          filter="url(#liquid-topbar-shadow)"
         />
       </svg>
 

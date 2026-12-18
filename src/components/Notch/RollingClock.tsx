@@ -57,9 +57,9 @@ export function RollingClock({ className }: RollingClockProps) {
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={`${index}-${char}`}
-                initial={{ y: 8, opacity: 0, filter: "blur(2px)" }}
+                initial={{ y: 8, opacity: 0 }}
                 animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-                exit={{ y: -8, opacity: 0, filter: "blur(2px)" }}
+                exit={{ y: -8, opacity: 0 }}
                 transition={{
                   type: "spring",
                   stiffness: 520,

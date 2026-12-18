@@ -50,8 +50,7 @@ if ($KeepNativeTaskbar) {
     Write-Host "Tip: Right-click the system tray icon -> 'Restore Native Taskbar & Quit', or run .\scripts\restore-taskbar.ps1 anytime." -ForegroundColor DarkGray
 }
 
-if ($argsList.Count -gt 0) {
-    Start-Process -FilePath $exePath -ArgumentList $argsList
-} else {
-    Start-Process -FilePath $exePath
-}
+$cmdLine = "`"$exePath`""
+if ($argsList.Count -gt 0) { $cmdLine += " " + ($argsList -join " ") }
+# Launch fully detached (survives the parent shell/terminal closing)
+[void](Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmdLine; CurrentDirectory = (Split-Path $exePath) })

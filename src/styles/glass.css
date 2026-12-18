@@ -11,12 +11,12 @@
 
 :root,
 [data-glass-theme="light"] {
-  /* Crystal Frost Liquid Glass Surfaces (tuned for DWM Acrylic clarity) */
-  --glass-bg: rgba(244, 247, 252, 0.78);
-  --glass-bg-elevated: rgba(250, 252, 255, 0.86);
-  --glass-bg-strong: rgba(252, 253, 255, 0.92);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.56);
-  --glass-bg-card: rgba(246, 249, 254, 0.90);
+  /* Crystal Frost Liquid Glass Surfaces (zero-lag opaque-frosted crystal) */
+  --glass-bg: rgba(246, 249, 254, 0.92);
+  --glass-bg-elevated: rgba(250, 252, 255, 0.95);
+  --glass-bg-strong: rgba(252, 254, 255, 0.97);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.62);
+  --glass-bg-card: rgba(247, 250, 255, 0.96);
 
   /* Specular Borders & Optical Rim Highlights */
   --glass-border: rgba(255, 255, 255, 0.88);
@@ -65,12 +65,12 @@
 }
 
 [data-glass-theme="dark"] {
-  /* Smoked Liquid Glass Surfaces (tuned for Dark Mode Win11 + DWM Acrylic) */
-  --glass-bg: rgba(15, 18, 26, 0.72);
-  --glass-bg-elevated: rgba(12, 15, 22, 0.82);
-  --glass-bg-strong: rgba(16, 20, 30, 0.90);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.065);
-  --glass-bg-card: rgba(16, 20, 30, 0.86);
+  /* Smoked Liquid Glass Surfaces (zero-lag rich obsidian glass) */
+  --glass-bg: rgba(16, 19, 28, 0.92);
+  --glass-bg-elevated: rgba(12, 15, 23, 0.95);
+  --glass-bg-strong: rgba(16, 20, 30, 0.97);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.07);
+  --glass-bg-card: rgba(16, 20, 30, 0.96);
 
   /* Specular Borders & Optical Rim Highlights */
   --glass-border: rgba(255, 255, 255, 0.16);
@@ -136,8 +136,6 @@ body,
       var(--glass-sheen-to) 100%
     ),
     var(--glass-bg);
-  backdrop-filter: blur(28px) saturate(185%);
-  -webkit-backdrop-filter: blur(28px) saturate(185%);
   border: 1px solid var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-specular-top),
@@ -154,8 +152,6 @@ body,
       var(--glass-sheen-to) 100%
     ),
     var(--glass-bg);
-  backdrop-filter: blur(30px) saturate(190%);
-  -webkit-backdrop-filter: blur(30px) saturate(190%);
 }
 
 .liquid-glass-pill {
@@ -167,8 +163,6 @@ body,
       var(--glass-sheen-to) 100%
     ),
     var(--glass-bg-elevated);
-  backdrop-filter: blur(30px) saturate(195%);
-  -webkit-backdrop-filter: blur(30px) saturate(195%);
   border: 1px solid var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-specular-top),
@@ -186,8 +180,6 @@ body,
       var(--glass-sheen-to) 100%
     ),
     var(--glass-bg-card);
-  backdrop-filter: blur(34px) saturate(195%);
-  -webkit-backdrop-filter: blur(34px) saturate(195%);
   border: 1px solid var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-specular-top),
@@ -205,8 +197,6 @@ body,
       var(--glass-sheen-to) 100%
     ),
     var(--glass-bg-strong);
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
   border: 1px solid var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-specular-top),
@@ -216,8 +206,6 @@ body,
 
 .liquid-glass-tooltip {
   background: var(--glass-bg-strong);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
   border: 1px solid var(--glass-border);
   box-shadow:
     inset 0 1px 0 var(--glass-specular-top),
